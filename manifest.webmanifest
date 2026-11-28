@@ -1,0 +1,17 @@
+{
+  "name": "Magic Nails · Gestión",
+  "short_name": "Magic Nails",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff8fb",
+  "theme_color": "#c2185b",
+  "description": "Gestión de clientas, citas, ingresos y gastos de Magic Nails.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

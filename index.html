@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c2185b">
+<meta name="description" content="Gestión de Magic Nails: clientas, citas, ingresos y gastos.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Magic Nails · Gestión</title>
+<style>
+:root{--pink:#c2185b;--hot:#ec1688;--gold:#c99a28;--pale:#fff0f6;--ink:#34202b;--muted:#806b76;--bg:#fff8fb;--line:#f1d6e2;--green:#16794b;--red:#b42342}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(130deg,#9f124e,#e91e83 65%,#d6a63a);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px;box-shadow:0 5px 20px #9f124e25}
+.brand{font-family:Georgia,serif;font-size:27px;letter-spacing:1.5px;font-weight:bold}.sub{font-size:11px;letter-spacing:2px;opacity:.9}
+header p{margin:9px 0 0;font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#f9e6ef;color:#873453;font-weight:650}
+nav button.active{background:var(--pink);color:white}
+main{max-width:900px;margin:auto;padding:16px}
+h2{font-size:20px;margin:8px 0 14px;color:#8d1749}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #69203b08;margin-bottom:12px}
+.metric{font-size:22px;font-weight:800;margin-top:6px}.label{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;font:inherit;color:var(--ink);margin:5px 0 10px}
+label{font-size:12px;font-weight:700;color:#684151}
+button.primary{background:linear-gradient(100deg,var(--pink),var(--hot));color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:750}
+button.secondary{background:#fff0f6;color:#9c1e54;border:1px solid #edc6d8;border-radius:10px;padding:10px 12px;font-weight:650}
+button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-radius:10px;padding:8px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item{padding:11px 0;border-bottom:1px solid #f4e4eb}.item:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#fce5ef;color:#8d1749}
+.empty{color:#927b86;text-align:center;padding:20px;font-size:13px}
+.hidden{display:none!important}.gold{color:#98701a}.notice{background:#fff5d9;border:1px solid #f1d58b;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
+footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">✦ MAGIC NAILS ✦</div><div class="sub">BY YUSMELY · PANEL DE GESTIÓN</div>
+ <p>Tu negocio, bajo control. <span style="color:#ffe7a6">♥</span></p>
+</header>
+<nav id="nav">
+ <button class="active" data-tab="inicio">Inicio</button><button data-tab="clientas">Clientas</button><button data-tab="citas">Citas</button><button data-tab="movimientos">Ingresos y gastos</button><button data-tab="respaldo">Respaldo</button>
+</nav>
+<main>
+<section id="inicio">
+ <h2>Resumen del negocio</h2>
+ <div class="notice">Los datos se guardan en este dispositivo. Exporta una copia de seguridad periódicamente y antes de cambiar de teléfono.</div>
+ <div class="grid">
+  <div class="card"><div class="label">Clientas registradas</div><div class="metric" id="mClients">0</div></div>
+  <div class="card"><div class="label">Citas pendientes</div><div class="metric" id="mAppointments">0</div></div>
+  <div class="card"><div class="label">Balance CUP</div><div class="metric" id="mCUP">0 CUP</div></div>
+  <div class="card"><div class="label">Balance USD</div><div class="metric" id="mUSD">0 USD</div></div>
+ </div>
+ <div class="card"><h3>Actividad reciente</h3><div id="recent" class="empty">Todavía no hay movimientos.</div></div>
+</section>
+
+<section id="clientas" class="hidden">
+ <h2>Mis clientas</h2>
+ <div class="card"><h3>Agregar clienta</h3>
+  <form id="clientForm"><label>Nombre *</label><input name="name" required placeholder="Nombre y apellidos">
+  <label>Teléfono</label><input name="phone" type="tel" placeholder="Número de contacto">
+  <label>Notas</label><textarea name="notes" rows="2" placeholder="Preferencias, alergias de productos, etc."></textarea>
+  <button class="primary">Guardar clienta</button></form>
+ </div>
+ <div class="card"><h3>Listado de clientas</h3><input id="clientSearch" placeholder="Buscar por nombre o teléfono"><div id="clientList"></div></div>
+</section>
+
+<section id="citas" class="hidden">
+ <h2>Agenda de citas</h2>
+ <div class="card"><h3>Nueva cita</h3>
+  <form id="appointmentForm">
+   <label>Clienta *</label><select name="clientId" id="appointmentClient" required><option value="">Selecciona una clienta</option></select>
+   <label>Servicio</label><select name="service"><option>Manicura</option><option>Pedicura</option><option>Softgel</option><option>Base rubber</option><option>Acrílico</option><option>Retirada</option><option>Decoración</option><option>Otro</option></select>
+   <label>Fecha *</label><input name="date" type="date" required>
+   <label>Hora</label><input name="time" type="time">
+   <label>Precio acordado</label><input name="price" type="number" min="0" step="0.01" placeholder="0">
+   <label>Moneda</label><select name="currency"><option>CUP</option><option>USD</option></select>
+   <label>Modalidad</label><select name="mode"><option>En mi espacio</option><option>A domicilio</option></select>
+   <label>Estado</label><select name="status"><option>Pendiente</option><option>Realizada</option><option>Cancelada</option></select>
+   <button class="primary">Guardar cita</button>
+  </form>
+ </div>
+ <div class="card"><h3>Próximas y anteriores citas</h3><div id="appointmentList"></div></div>
+</section>
+
+<section id="movimientos" class="hidden">
+ <h2>Ingresos y gastos</h2>
+ <div class="card"><h3>Registrar movimiento</h3>
+  <form id="movementForm">
+   <label>Tipo</label><select name="type"><option>Ingreso</option><option>Gasto</option></select>
+   <label>Concepto *</label><input name="concept" required placeholder="Ej. Servicio acrílico / compra de gel">
+   <label>Importe *</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0">
+   <label>Moneda</label><select name="currency"><option>CUP</option><option>USD</option></select>
+   <label>Fecha</label><input name="date" type="date" required>
+   <label>Relacionado con una cita (opcional)</label><select name="appointmentId" id="movementAppointment"><option value="">Sin asociar</option></select>
+   <button class="primary">Guardar movimiento</button>
+  </form>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="label">Ingresos CUP</div><div class="metric" id="incCUP">0</div></div>
+  <div class="card"><div class="label">Gastos CUP</div><div class="metric" id="expCUP">0</div></div>
+  <div class="card"><div class="label">Ingresos USD</div><div class="metric" id="incUSD">0</div></div>
+  <div class="card"><div class="label">Gastos USD</div><div class="metric" id="expUSD">0</div></div>
+ </div>
+ <div class="card"><h3>Historial</h3><div id="movementList"></div></div>
+</section>
+
+<section id="respaldo" class="hidden">
+ <h2>Copias de seguridad</h2>
+ <div class="notice">Guarda el archivo exportado en un lugar seguro. Para recuperar tus datos en otro teléfono, abre Magic Nails allí y selecciona el archivo de respaldo. No compartas el archivo: contiene información de tus clientas.</div>
+ <div class="card"><h3>Crear copia</h3><p class="small">Exporta clientas, citas, ingresos y gastos en un archivo JSON.</p><button class="primary" id="exportBtn">Descargar copia de seguridad</button></div>
+ <div class="card"><h3>Restaurar copia</h3><p class="small">La restauración reemplazará los datos actuales de este dispositivo.</p><input type="file" id="importFile" accept=".json,application/json"><button class="secondary" id="importBtn">Restaurar desde archivo</button></div>
+ <div class="card"><h3>Estado de almacenamiento</h3><div id="storageInfo" class="small">Consultando almacenamiento…</div></div>
+</section>
+</main>
+<footer>MAGIC NAILS · Gestión privada en tu dispositivo</footer>
+<script>
+const DB_NAME='MagicNailsDB', DB_VERSION=1;
+let db;
+const stores=['clients','appointments','movements'];
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;for(const s of stores){if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id',autoIncrement:true})}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function all(store){return new Promise((resolve,reject)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function add(store,obj){return new Promise((resolve,reject)=>{const r=db.transaction(store,'readwrite').objectStore(store).add(obj);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function clearStore(store){return new Promise((resolve,reject)=>{const r=db.transaction(store,'readwrite').objectStore(store).clear();r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function fmt(n,c){return new Intl.NumberFormat('es',{maximumFractionDigits:2}).format(n||0)+' '+c}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function formObj(form){return Object.fromEntries(new FormData(form).entries())}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+document.querySelectorAll('form input[type=date]').forEach(x=>x.value=dateToday());
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));refresh()});
+document.getElementById('clientForm').addEventListener('submit',async e=>{e.preventDefault();const o=formObj(e.target);await add('clients',{...o,createdAt:new Date().toISOString()});e.target.reset();refresh();alert('Clienta guardada.')});
+document.getElementById('appointmentForm').addEventListener('submit',async e=>{e.preventDefault();const o=formObj(e.target);o.clientId=Number(o.clientId);o.price=Number(o.price||0);await add('appointments',{...o,createdAt:new Date().toISOString()});e.target.reset();e.target.date.value=dateToday();refresh();alert('Cita guardada.')});
+document.getElementById('movementForm').addEventListener('submit',async e=>{e.preventDefault();const o=formObj(e.target);o.amount=Number(o.amount);o.appointmentId=o.appointmentId?Number(o.appointmentId):null;await add('movements',{...o,createdAt:new Date().toISOString()});e.target.reset();e.target.date.value=dateToday();refresh();alert('Movimiento guardado.')});
+document.getElementById('clientSearch').addEventListener('input',refreshClients);
+async function refresh(){
+ const [cs,as,ms]=await Promise.all(stores.map(all));
+ document.getElementById('mClients').textContent=cs.length;
+ document.getElementById('mAppointments').textContent=as.filter(a=>a.status==='Pendiente').length;
+ for(const c of ['CUP','USD']){let inc=ms.filter(m=>m.currency===c&&m.type==='Ingreso').reduce((s,m)=>s+m.amount,0),exp=ms.filter(m=>m.currency===c&&m.type==='Gasto').reduce((s,m)=>s+m.amount,0);document.getElementById(c==='CUP'?'mCUP':'mUSD').textContent=fmt(inc-exp,c);document.getElementById(c==='CUP'?'incCUP':'incUSD').textContent=fmt(inc,c);document.getElementById(c==='CUP'?'expCUP':'expUSD').textContent=fmt(exp,c)}
+ document.getElementById('recent').innerHTML=ms.length?ms.slice(-5).reverse().map(m=>`<div class="item row"><span>${esc(m.concept)}<div class="small">${esc(m.date)} · ${esc(m.type)}</div></span><b>${fmt(m.amount,m.currency)}</b></div>`).join(''):'<div class="empty">Todavía no hay movimientos.</div>';
+ const csel=document.getElementById('appointmentClient');const current=csel.value;csel.innerHTML='<option value="">Selecciona una clienta</option>'+cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if(current)csel.value=current;
+ const asel=document.getElementById('movementAppointment');asel.innerHTML='<option value="">Sin asociar</option>'+as.map(a=>`<option value="${a.id}">${esc(a.date)} · ${esc(a.service)}</option>`).join('');
+ document.getElementById('appointmentList').innerHTML=as.length?as.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(a=>{const c=cs.find(x=>x.id===a.clientId);return `<div class="item"><div class="row"><b>${esc(c?.name||'Clienta no encontrada')}</b><span class="pill">${esc(a.status)}</span></div><div>${esc(a.service)} · ${esc(a.date)} ${esc(a.time||'')}</div><div class="small">${esc(a.mode)} · ${fmt(a.price,a.currency)}</div></div>`}).join(''):'<div class="empty">Todavía no hay citas.</div>';
+ document.getElementById('movementList').innerHTML=ms.length?ms.slice().reverse().map(m=>`<div class="item row"><span><b>${esc(m.concept)}</b><div class="small">${esc(m.date)} · ${esc(m.type)}</div></span><b style="color:${m.type==='Ingreso'?'var(--green)':'var(--red)'}">${m.type==='Ingreso'?'+':'−'}${fmt(m.amount,m.currency)}</b></div>`).join(''):'<div class="empty">Todavía no hay movimientos.</div>';
+ refreshClients();document.getElementById('storageInfo').textContent=`${cs.length} clientas · ${as.length} citas · ${ms.length} movimientos guardados en este dispositivo.`;
+}
+async function refreshClients(){const cs=await all('clients'),q=document.getElementById('clientSearch').value.toLowerCase();const filtered=cs.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));document.getElementById('clientList').innerHTML=filtered.length?filtered.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="small">${esc(c.phone||'Sin teléfono')}</div>${c.notes?`<div class="small">${esc(c.notes)}</div>`:''}</div>`).join(''):'<div class="empty">No hay clientas que mostrar.</div>'}
+document.getElementById('exportBtn').addEventListener('click',async()=>{const data={app:'Magic Nails',version:1,exportedAt:new Date().toISOString(),data:{}};for(const s of stores)data.data[s]=await all(s);const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='magic-nails-respaldo-'+dateToday()+'.json';a.click();URL.revokeObjectURL(url)});
+document.getElementById('importBtn').addEventListener('click',async()=>{const f=document.getElementById('importFile').files[0];if(!f){alert('Selecciona primero un archivo de respaldo.');return}if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;try{const data=JSON.parse(await f.text());if(data.app!=='Magic Nails'||!data.data)throw Error('Archivo no válido');for(const s of stores){await clearStore(s);for(const item of (data.data[s]||[])){await new Promise((resolve,reject)=>{const r=db.transaction(s,'readwrite').objectStore(s).put(item);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}}alert('Copia restaurada correctamente.');refresh()}catch(err){alert('No se pudo restaurar: '+err.message)}});
+(async()=>{db=await openDB();await refresh();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{})})();
+</script>
+</body></html>
