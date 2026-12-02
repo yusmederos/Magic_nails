@@ -5,7 +5,7 @@
   "display": "standalone",
   "background_color": "#fff8fb",
   "theme_color": "#c2185b",
-  "description": "Gestión de clientas, citas, ingresos y gastos de Magic Nails.",
+  "description": "Gestión de clientas, servicios, citas, horarios, ingresos y gastos de Magic Nails.",
   "icons": [
     {
       "src": "icon.svg",
