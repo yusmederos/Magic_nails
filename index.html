@@ -4,113 +4,326 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#c2185b">
-<meta name="description" content="Gestión de Magic Nails: clientas, citas, ingresos y gastos.">
+<meta name="description" content="Gestión de Magic Nails: clientas, servicios, citas, horarios, ingresos y gastos.">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Magic Nails · Gestión</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Magic Nails · Gestión v3</title>
 <style>
-:root{--pink:#c2185b;--hot:#ec1688;--gold:#c99a28;--pale:#fff0f6;--ink:#34202b;--muted:#806b76;--bg:#fff8fb;--line:#f1d6e2;--green:#16794b;--red:#b42342}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+:root{--pink:#c2185b;--hot:#ec1688;--gold:#c99a28;--pale:#fff0f6;--ink:#34202b;--muted:#806b76;--bg:#fff8fb;--line:#f1d6e2;--green:#16794b;--red:#b42342;--amber:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{background:linear-gradient(130deg,#9f124e,#e91e83 65%,#d6a63a);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px;box-shadow:0 5px 20px #9f124e25}
-.brand{font-family:Georgia,serif;font-size:27px;letter-spacing:1.5px;font-weight:bold}.sub{font-size:11px;letter-spacing:2px;opacity:.9}
+.brand{font-family:Georgia,serif;font-size:27px;letter-spacing:1.5px;font-weight:bold}
+.sub{font-size:11px;letter-spacing:2px;opacity:.9}
 header p{margin:9px 0 0;font-size:13px}
 nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#f9e6ef;color:#873453;font-weight:650}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#f9e6ef;color:#873453;font-weight:650;cursor:pointer}
 nav button.active{background:var(--pink);color:white}
 main{max-width:900px;margin:auto;padding:16px}
-h2{font-size:20px;margin:8px 0 14px;color:#8d1749}h3{font-size:15px;margin:0 0 10px}
+h2{font-size:20px;margin:8px 0 14px;color:#8d1749}
+h3{font-size:15px;margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #69203b08;margin-bottom:12px}
-.metric{font-size:22px;font-weight:800;margin-top:6px}.label{font-size:12px;color:var(--muted)}
+.metric{font-size:22px;font-weight:800;margin-top:6px}
+.label{font-size:12px;color:var(--muted)}
 input,select,textarea{width:100%;padding:12px;border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;font:inherit;color:var(--ink);margin:5px 0 10px}
-label{font-size:12px;font-weight:700;color:#684151}
-button.primary{background:linear-gradient(100deg,var(--pink),var(--hot));color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:750}
-button.secondary{background:#fff0f6;color:#9c1e54;border:1px solid #edc6d8;border-radius:10px;padding:10px 12px;font-weight:650}
-button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-radius:10px;padding:8px 10px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.item{padding:11px 0;border-bottom:1px solid #f4e4eb}.item:last-child{border:0}
-.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#fce5ef;color:#8d1749}
+input[type=checkbox]{width:auto;margin:0;accent-color:var(--pink);transform:scale(1.15)}
+label{font-size:12px;font-weight:700;color:#684151;display:block}
+button.primary{background:linear-gradient(100deg,var(--pink),var(--hot));color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:750;cursor:pointer}
+button.secondary{background:#fff0f6;color:#9c1e54;border:1px solid #edc6d8;border-radius:10px;padding:8px 12px;font-weight:650;cursor:pointer;font-size:12px}
+button.success{background:#e8f7f0;color:var(--green);border:1px solid #b6e3cd;border-radius:10px;padding:8px 10px;font-weight:650;cursor:pointer;font-size:12px}
+button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item{padding:12px 0;border-bottom:1px solid #f4e4eb}
+.item:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#fce5ef;color:#8d1749;font-weight:650}
+.pill.done{background:#e6f6ee;color:var(--green)}
+.pill.cancel{background:#f3eef0;color:#7a6870}
 .empty{color:#927b86;text-align:center;padding:20px;font-size:13px}
-.hidden{display:none!important}.gold{color:#98701a}.notice{background:#fff5d9;border:1px solid #f1d58b;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.hidden{display:none!important}
+.notice{background:#fff5d9;border:1px solid #f1d58b;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.warn{background:#ffeef2;border:1px solid #f5b8c7;color:#981b35;border-radius:12px;padding:10px;font-size:12px;line-height:1.45;margin:8px 0}
+.okbox{background:#eefaf3;border:1px solid #bfe6cf;color:#156942;border-radius:12px;padding:10px;font-size:12px;line-height:1.45;margin:8px 0}
+.svc-picker{border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;padding:8px;max-height:190px;overflow:auto;margin:5px 0 10px}
+.svc-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #f5e5ec;cursor:pointer;font-weight:500}
+.svc-opt:last-child{border:0}
+.days-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.day-chk{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;font-size:13px;font-weight:600;cursor:pointer}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
- <div class="brand">✦ MAGIC NAILS ✦</div><div class="sub">BY YUSMELY · PANEL DE GESTIÓN</div>
+ <div class="brand">✦ MAGIC NAILS ✦</div>
+ <div class="sub">BY YUSMELY · PANEL DE GESTIÓN v3.0</div>
  <p>Tu negocio, bajo control. <span style="color:#ffe7a6">♥</span></p>
 </header>
+
 <nav id="nav">
- <button class="active" data-tab="inicio">Inicio</button><button data-tab="clientas">Clientas</button><button data-tab="servicios">Servicios</button><button data-tab="citas">Citas</button><button data-tab="movimientos">Ingresos y gastos</button><button data-tab="respaldo">Respaldo</button>
+ <button class="active" data-tab="inicio">Inicio</button>
+ <button data-tab="clientas">Clientas</button>
+ <button data-tab="servicios">Servicios</button>
+ <button data-tab="citas">Citas</button>
+ <button data-tab="horario">Horario</button>
+ <button data-tab="movimientos">Ingresos y gastos</button>
+ <button data-tab="respaldo">Respaldo</button>
 </nav>
+
 <main>
 <section id="inicio">
  <h2>Resumen del negocio</h2>
- <div class="notice">Los datos se guardan en este dispositivo. Exporta una copia de seguridad periódicamente y antes de cambiar de teléfono.</div>
+ <div class="notice">Los datos se guardan sin conexión en este dispositivo. Exporta una copia de seguridad periódicamente y antes de cambiar de teléfono.</div>
  <div class="grid">
   <div class="card"><div class="label">Clientas registradas</div><div class="metric" id="mClients">0</div></div>
   <div class="card"><div class="label">Citas pendientes</div><div class="metric" id="mAppointments">0</div></div>
   <div class="card"><div class="label">Balance CUP</div><div class="metric" id="mCUP">0 CUP</div></div>
   <div class="card"><div class="label">Balance USD</div><div class="metric" id="mUSD">0 USD</div></div>
  </div>
- <div class="card"><h3>Actividad reciente</h3><div id="recent" class="empty">Todavía no hay movimientos.</div></div>
+ <div class="card">
+  <h3>Próximas citas de hoy</h3>
+  <div id="todaySummary" class="empty">No hay citas programadas para hoy.</div>
+ </div>
+ <div class="card">
+  <h3>Actividad reciente</h3>
+  <div id="recent" class="empty">Todavía no hay movimientos.</div>
+ </div>
 </section>
 
 <section id="clientas" class="hidden">
  <h2>Mis clientas</h2>
- <div class="card"><h3>Agregar clienta</h3>
-  <form id="clientForm"><label>Nombre *</label><input name="name" required placeholder="Nombre y apellidos">
-  <label>Teléfono</label><input name="phone" type="tel" placeholder="Número de contacto">
-  <label>Notas</label><textarea name="notes" rows="2" placeholder="Preferencias, alergias de productos, etc."></textarea>
-  <button class="primary">Guardar clienta</button></form>
+ <div class="card">
+  <h3 id="clientFormTitle">Agregar clienta</h3>
+  <form id="clientForm">
+   <input type="hidden" name="id">
+   <label>Nombre *</label>
+   <input name="name" required placeholder="Nombre y apellidos">
+   <label>Teléfono</label>
+   <input name="phone" type="tel" placeholder="Número de contacto">
+   <label>Dirección (útil para citas a domicilio)</label>
+   <input name="address" placeholder="Dirección o referencia">
+   <label>Notas</label>
+   <textarea name="notes" rows="2" placeholder="Preferencias, alergias de productos, forma favorita, etc."></textarea>
+   <div class="actions">
+    <button class="primary" type="submit">Guardar clienta</button>
+    <button class="secondary hidden" type="button" id="cancelClientEdit">Cancelar edición</button>
+   </div>
+  </form>
  </div>
- <div class="card"><h3>Listado de clientas</h3><input id="clientSearch" placeholder="Buscar por nombre o teléfono"><div id="clientList"></div></div>
+ <div class="card">
+  <h3>Listado de clientas</h3>
+  <input id="clientSearch" placeholder="Buscar por nombre, teléfono o dirección">
+  <div id="clientList"></div>
+ </div>
 </section>
 
 <section id="servicios" class="hidden">
  <h2>Mis servicios</h2>
- <div class="card"><h3>Agregar servicio</h3><form id="serviceForm">
-  <label>Nombre del servicio *</label><input name="name" required placeholder="Ej. Softgel con decoración">
-  <label>Precio *</label><input name="price" type="number" min="0" step="0.01" required placeholder="0">
-  <label>Moneda</label><select name="currency"><option>CUP</option><option>USD</option></select>
-  <label>Duración aproximada (minutos) *</label><input name="duration" type="number" min="5" step="5" required placeholder="Ej. 90">
-  <button class="primary">Guardar servicio</button>
- </form></div>
- <div class="card"><h3>Catálogo de servicios</h3><div id="serviceList"></div></div>
+ <div class="card">
+  <h3 id="serviceFormTitle">Agregar servicio</h3>
+  <form id="serviceForm">
+   <input type="hidden" name="id">
+   <label>Nombre del servicio *</label>
+   <input name="name" required placeholder="Ej. Softgel con decoración">
+   <div class="two-col">
+    <div>
+     <label>Precio *</label>
+     <input name="price" type="number" min="0" step="0.01" required placeholder="0">
+    </div>
+    <div>
+     <label>Moneda</label>
+     <select name="currency"><option>CUP</option><option>USD</option></select>
+    </div>
+   </div>
+   <label>Duración aproximada (minutos) *</label>
+   <input name="duration" type="number" min="5" step="5" required placeholder="Ej. 90">
+   <div class="actions">
+    <button class="primary" type="submit">Guardar servicio</button>
+    <button class="secondary hidden" type="button" id="cancelServiceEdit">Cancelar edición</button>
+   </div>
+  </form>
+ </div>
+ <div class="card">
+  <h3>Catálogo de servicios</h3>
+  <div id="serviceList"></div>
+ </div>
 </section>
 
 <section id="citas" class="hidden">
  <h2>Agenda de citas</h2>
- <div class="card"><h3>Nueva cita</h3>
+ <div class="card" id="appointmentCard">
+  <h3 id="appointmentFormTitle">Nueva cita</h3>
   <form id="appointmentForm">
-   <label>Clienta *</label><select name="clientId" id="appointmentClient" required><option value="">Selecciona una clienta</option></select>
-   <label>Servicio</label><select name="serviceId" id="appointmentService"><option value="">Selecciona un servicio</option></select>
-   <label>Fecha *</label><input name="date" type="date" required>
-   <label>Hora</label><input name="time" type="time">
-   <label>Duración (minutos)</label><input name="duration" id="appointmentDuration" type="number" min="5" step="5" placeholder="Se completa al elegir servicio">
-   <label>Precio acordado</label><input name="price" type="number" min="0" step="0.01" placeholder="0">
-   <label>Moneda</label><select name="currency"><option>CUP</option><option>USD</option></select>
-   <label>Modalidad</label><select name="mode"><option>En mi espacio</option><option>A domicilio</option></select>
-   <label>Estado</label><select name="status"><option>Pendiente</option><option>Realizada</option><option>Cancelada</option></select>
-   <button class="primary">Guardar cita</button>
+   <input type="hidden" name="id">
+   <label>Clienta *</label>
+   <select name="clientId" id="appointmentClient" required><option value="">Selecciona una clienta</option></select>
+
+   <label>Servicios (puedes marcar uno o varios)</label>
+   <div id="serviceCheckboxes" class="svc-picker"></div>
+   <div id="selectedServicesSummary" class="small" style="margin-bottom:10px">Ningún servicio seleccionado.</div>
+
+   <div class="two-col">
+    <div>
+     <label>Fecha *</label>
+     <input name="date" id="appointmentDate" type="date" required>
+    </div>
+    <div>
+     <label>Hora de inicio *</label>
+     <input name="time" id="appointmentTime" type="time" required>
+    </div>
+   </div>
+
+   <div id="scheduleValidation"></div>
+
+   <div class="two-col">
+    <div>
+     <label>Duración total (minutos) *</label>
+     <input name="duration" id="appointmentDuration" type="number" min="5" step="5" required placeholder="Ej. 90">
+    </div>
+    <div>
+     <label>Moneda</label>
+     <select name="currency" id="appointmentCurrency"><option>CUP</option><option>USD</option></select>
+    </div>
+   </div>
+
+   <label>Modalidad</label>
+   <select name="mode" id="appointmentMode">
+    <option value="En mi espacio">En mi espacio</option>
+    <option value="A domicilio">A domicilio</option>
+   </select>
+
+   <div id="homeFeeBox" class="hidden">
+    <label>Cargo adicional a domicilio</label>
+    <input name="homeFee" id="appointmentHomeFee" type="number" min="0" step="0.01" value="0" placeholder="0">
+   </div>
+
+   <label>Precio total acordado *</label>
+   <input name="price" id="appointmentPrice" type="number" min="0" step="0.01" required placeholder="0">
+
+   <label>Estado</label>
+   <select name="status" id="appointmentStatus">
+    <option value="Pendiente">Pendiente</option>
+    <option value="Realizada">Realizada (registra ingreso automático)</option>
+    <option value="Cancelada">Cancelada</option>
+   </select>
+
+   <label>Notas de la cita (opcional)</label>
+   <input name="notes" placeholder="Ej. Diseño francés, traer referencia, dirección...">
+
+   <div class="actions">
+    <button class="primary" type="submit">Guardar cita</button>
+    <button class="secondary hidden" type="button" id="cancelAppointmentEdit">Cancelar edición</button>
+   </div>
   </form>
  </div>
- <div class="card"><h3>Calendario mensual</h3><div class="row"><button class="secondary" id="prevMonth" type="button">‹ Anterior</button><b id="monthLabel"></b><button class="secondary" id="nextMonth" type="button">Siguiente ›</button></div><div id="monthCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px"></div><div id="selectedDay" class="small" style="margin-top:12px">Selecciona un día para ver sus clientas.</div></div>
- <div class="card"><h3>Vista diaria</h3><label>Elegir día</label><input id="dayPicker" type="date"><div id="dailyAppointments"></div></div>
- <div class="card"><h3>Todas las citas</h3><div id="appointmentList"></div></div>
+
+ <div class="card">
+  <h3>Calendario mensual</h3>
+  <div class="row">
+   <button class="secondary" id="prevMonth" type="button">‹ Anterior</button>
+   <b id="monthLabel" style="text-transform:capitalize"></b>
+   <button class="secondary" id="nextMonth" type="button">Siguiente ›</button>
+  </div>
+  <div id="monthCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px"></div>
+  <div id="selectedDay" class="small" style="margin-top:12px">Selecciona un día para ver sus citas.</div>
+ </div>
+
+ <div class="card">
+  <h3>Vista diaria y edición rápida</h3>
+  <label>Elegir día</label>
+  <input id="dayPicker" type="date">
+  <div id="dailyAppointments"></div>
+ </div>
+
+ <div class="card">
+  <h3>Todas las citas</h3>
+  <div id="appointmentList"></div>
+ </div>
+</section>
+
+<section id="horario" class="hidden">
+ <h2>Horarios y reglas de agenda</h2>
+ <div class="card">
+  <h3>Configuración laboral</h3>
+  <p class="small">Define tu jornada habitual, hora de almuerzo y días libres. La agenda te avisará y evitará reservas fuera de horario o superpuestas.</p>
+  <form id="scheduleForm">
+   <div class="two-col">
+    <div>
+     <label>Hora de apertura *</label>
+     <input name="workStart" type="time" required value="09:00">
+    </div>
+    <div>
+     <label>Hora de cierre *</label>
+     <input name="workEnd" type="time" required value="18:00">
+    </div>
+   </div>
+
+   <label style="display:flex;align-items:center;gap:8px;margin:8px 0">
+    <input type="checkbox" name="lunchEnabled" id="lunchEnabled" checked>
+    <span>Bloquear horario de almuerzo</span>
+   </label>
+
+   <div class="two-col" id="lunchTimesBox">
+    <div>
+     <label>Inicio de almuerzo</label>
+     <input name="lunchStart" type="time" value="12:30">
+    </div>
+    <div>
+     <label>Fin de almuerzo</label>
+     <input name="lunchEnd" type="time" value="13:30">
+    </div>
+   </div>
+
+   <label style="margin-top:6px">Días de descanso (no laborables)</label>
+   <div class="days-grid" id="restDaysGrid">
+    <label class="day-chk"><input type="checkbox" value="1"> Lunes</label>
+    <label class="day-chk"><input type="checkbox" value="2"> Martes</label>
+    <label class="day-chk"><input type="checkbox" value="3"> Miércoles</label>
+    <label class="day-chk"><input type="checkbox" value="4"> Jueves</label>
+    <label class="day-chk"><input type="checkbox" value="5"> Viernes</label>
+    <label class="day-chk"><input type="checkbox" value="6"> Sábado</label>
+    <label class="day-chk"><input type="checkbox" value="0" checked> Domingo</label>
+   </div>
+
+   <label>Cargo adicional predeterminado a domicilio</label>
+   <input name="defaultHomeFee" type="number" min="0" step="0.01" value="0" placeholder="Ej. 300">
+
+   <button class="primary" type="submit">Guardar configuración de horario</button>
+  </form>
+ </div>
 </section>
 
 <section id="movimientos" class="hidden">
  <h2>Ingresos y gastos</h2>
- <div class="card"><h3>Registrar movimiento</h3>
+ <div class="card">
+  <h3 id="movementFormTitle">Registrar movimiento</h3>
   <form id="movementForm">
-   <label>Tipo</label><select name="type"><option>Ingreso</option><option>Gasto</option></select>
-   <label>Concepto *</label><input name="concept" required placeholder="Ej. Servicio acrílico / compra de gel">
-   <label>Importe *</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0">
-   <label>Moneda</label><select name="currency"><option>CUP</option><option>USD</option></select>
-   <label>Fecha</label><input name="date" type="date" required>
-   <label>Relacionado con una cita (opcional)</label><select name="appointmentId" id="movementAppointment"><option value="">Sin asociar</option></select>
-   <button class="primary">Guardar movimiento</button>
+   <input type="hidden" name="id">
+   <label>Tipo</label>
+   <select name="type"><option>Ingreso</option><option>Gasto</option></select>
+   <label>Concepto *</label>
+   <input name="concept" required placeholder="Ej. Servicio acrílico / compra de gel">
+   <div class="two-col">
+    <div>
+     <label>Importe *</label>
+     <input name="amount" type="number" min="0.01" step="0.01" required placeholder="0">
+    </div>
+    <div>
+     <label>Moneda</label>
+     <select name="currency"><option>CUP</option><option>USD</option></select>
+    </div>
+   </div>
+   <label>Fecha</label>
+   <input name="date" type="date" required>
+   <label>Relacionado con una cita (opcional)</label>
+   <select name="appointmentId" id="movementAppointment"><option value="">Sin asociar</option></select>
+   <div class="actions">
+    <button class="primary" type="submit">Guardar movimiento</button>
+    <button class="secondary hidden" type="button" id="cancelMovementEdit">Cancelar edición</button>
+   </div>
   </form>
  </div>
  <div class="grid">
@@ -124,53 +337,921 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
 
 <section id="respaldo" class="hidden">
  <h2>Copias de seguridad</h2>
- <div class="notice">Guarda el archivo exportado en un lugar seguro. Para recuperar tus datos en otro teléfono, abre Magic Nails allí y selecciona el archivo de respaldo. No compartas el archivo: contiene información de tus clientas.</div>
- <div class="card"><h3>Crear copia</h3><p class="small">Exporta clientas, citas, ingresos y gastos en un archivo JSON.</p><button class="primary" id="exportBtn">Descargar copia de seguridad</button></div>
- <div class="card"><h3>Restaurar copia</h3><p class="small">La restauración reemplazará los datos actuales de este dispositivo.</p><input type="file" id="importFile" accept=".json,application/json"><button class="secondary" id="importBtn">Restaurar desde archivo</button></div>
- <div class="card"><h3>Estado de almacenamiento</h3><div id="storageInfo" class="small">Consultando almacenamiento…</div></div>
+ <div class="notice">Guarda el archivo exportado en un lugar seguro (WhatsApp contigo misma, Google Drive o iCloud). Para recuperar tus datos en otro teléfono, abre Magic Nails allí y selecciona el archivo de respaldo. No compartas el archivo: contiene información de tus clientas.</div>
+ <div class="card">
+  <h3>Crear copia</h3>
+  <p class="small">Exporta clientas, servicios, citas, ingresos, gastos y configuración de horarios en un archivo JSON.</p>
+  <button class="primary" id="exportBtn" type="button">Descargar copia de seguridad</button>
+ </div>
+ <div class="card">
+  <h3>Restaurar copia</h3>
+  <p class="small">Compatible con respaldos de la versión 2.0 y 3.0. Reemplazará los datos actuales de este dispositivo.</p>
+  <input type="file" id="importFile" accept=".json,application/json">
+  <button class="secondary" id="importBtn" type="button">Restaurar desde archivo</button>
+ </div>
+ <div class="card">
+  <h3>Estado de almacenamiento</h3>
+  <div id="storageInfo" class="small">Consultando almacenamiento…</div>
+ </div>
 </section>
 </main>
-<footer>MAGIC NAILS · Gestión privada en tu dispositivo</footer>
+
+<footer>MAGIC NAILS v3.0 · Gestión privada en tu dispositivo</footer>
+
 <script>
-const DB_NAME='MagicNailsDB', DB_VERSION=2;
-let db, monthCursor=new Date(), selectedDate=new Date().toISOString().slice(0,10);
-const stores=['clients','appointments','movements','services'];
-const mirrorKey='magicNailsEmergencyBackupV2';
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;for(const s of stores){if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id',autoIncrement:true})}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function all(store){return new Promise((resolve,reject)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function write(store,obj,method='add'){return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');const r=tx.objectStore(store)[method](obj);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function clearStore(store){return new Promise((resolve,reject)=>{const r=db.transaction(store,'readwrite').objectStore(store).clear();r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
-function fmt(n,c){return new Intl.NumberFormat('es',{maximumFractionDigits:2}).format(n||0)+' '+c}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function formObj(form){return Object.fromEntries(new FormData(form).entries())}
-function dateToday(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function isoDate(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
-async function snapshot(){try{const data={app:'Magic Nails',version:2,exportedAt:new Date().toISOString(),data:{}};for(const s of stores)data.data[s]=await all(s);localStorage.setItem(mirrorKey,JSON.stringify(data));return true}catch(e){console.warn('No se pudo crear respaldo auxiliar',e);return false}}
-async function recoverMirrorIfEmpty(){const cs=await all('clients'),as=await all('appointments'),ms=await all('movements'),ss=await all('services');if(cs.length+as.length+ms.length+ss.length)return false;try{const raw=localStorage.getItem(mirrorKey);if(!raw)return false;const data=JSON.parse(raw);if(data.app!=='Magic Nails'||!data.data)return false;for(const s of stores){for(const item of (data.data[s]||[]))await write(s,item,'put')}return true}catch(e){return false}}
-async function persist(){try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){} }
-document.querySelectorAll('form input[type=date]').forEach(x=>x.value=dateToday());
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));refresh()});
-document.getElementById('clientForm').addEventListener('submit',async e=>{e.preventDefault();try{const o=formObj(e.target);await write('clients',{...o,createdAt:new Date().toISOString()});await snapshot();e.target.reset();await refresh();alert('Clienta guardada correctamente.')}catch(err){alert('No se pudo guardar la clienta: '+err.message)}});
-document.getElementById('serviceForm').addEventListener('submit',async e=>{e.preventDefault();try{const o=formObj(e.target);o.price=Number(o.price);o.duration=Number(o.duration);await write('services',{...o,createdAt:new Date().toISOString()});await snapshot();e.target.reset();await refresh();alert('Servicio guardado.')}catch(err){alert('No se pudo guardar el servicio: '+err.message)}});
-document.getElementById('appointmentService').addEventListener('change',async e=>{const sv=(await all('services')).find(x=>String(x.id)===e.target.value);if(sv){document.getElementById('appointmentForm').elements.price.value=sv.price;document.getElementById('appointmentForm').elements.currency.value=sv.currency;document.getElementById('appointmentDuration').value=sv.duration}});
-document.getElementById('appointmentForm').addEventListener('submit',async e=>{e.preventDefault();try{const o=formObj(e.target);o.clientId=Number(o.clientId);o.serviceId=o.serviceId?Number(o.serviceId):null;const sv=(await all('services')).find(x=>x.id===o.serviceId);o.service=sv?.name||'Servicio sin especificar';o.price=Number(o.price||0);o.duration=Number(o.duration||sv?.duration||0);await write('appointments',{...o,createdAt:new Date().toISOString()});await snapshot();e.target.reset();e.target.date.value=dateToday();await refresh();alert('Cita guardada correctamente.')}catch(err){alert('No se pudo guardar la cita: '+err.message)}});
-document.getElementById('movementForm').addEventListener('submit',async e=>{e.preventDefault();try{const o=formObj(e.target);o.amount=Number(o.amount);o.appointmentId=o.appointmentId?Number(o.appointmentId):null;await write('movements',{...o,createdAt:new Date().toISOString()});await snapshot();e.target.reset();e.target.date.value=dateToday();await refresh();alert('Movimiento guardado.')}catch(err){alert('No se pudo guardar el movimiento: '+err.message)}});
-document.getElementById('clientSearch').addEventListener('input',refreshClients);
-document.getElementById('prevMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar()});document.getElementById('nextMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar()});document.getElementById('dayPicker').value=selectedDate;document.getElementById('dayPicker').addEventListener('change',e=>{selectedDate=e.target.value;renderCalendar()});
-async function refresh(){const [cs,as,ms,ss]=await Promise.all(stores.map(all));document.getElementById('mClients').textContent=cs.length;document.getElementById('mAppointments').textContent=as.filter(a=>a.status==='Pendiente').length;
- for(const c of ['CUP','USD']){let inc=ms.filter(m=>m.currency===c&&m.type==='Ingreso').reduce((s,m)=>s+m.amount,0),exp=ms.filter(m=>m.currency===c&&m.type==='Gasto').reduce((s,m)=>s+m.amount,0);document.getElementById(c==='CUP'?'mCUP':'mUSD').textContent=fmt(inc-exp,c);document.getElementById(c==='CUP'?'incCUP':'incUSD').textContent=fmt(inc,c);document.getElementById(c==='CUP'?'expCUP':'expUSD').textContent=fmt(exp,c)}
- document.getElementById('recent').innerHTML=ms.length?ms.slice(-5).reverse().map(m=>`<div class="item row"><span>${esc(m.concept)}<div class="small">${esc(m.date)} · ${esc(m.type)}</div></span><b>${fmt(m.amount,m.currency)}</b></div>`).join(''):'<div class="empty">Todavía no hay movimientos.</div>';
- const csel=document.getElementById('appointmentClient'),cur=csel.value;csel.innerHTML='<option value="">Selecciona una clienta</option>'+cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if(cur)csel.value=cur;
- const ssel=document.getElementById('appointmentService'),scur=ssel.value;ssel.innerHTML='<option value="">Selecciona un servicio</option>'+ss.map(s=>`<option value="${s.id}">${esc(s.name)} · ${fmt(s.price,s.currency)} · ${s.duration} min</option>`).join('');if(scur)ssel.value=scur;
- const asel=document.getElementById('movementAppointment');asel.innerHTML='<option value="">Sin asociar</option>'+as.map(a=>`<option value="${a.id}">${esc(a.date)} · ${esc(a.service)}</option>`).join('');
- document.getElementById('serviceList').innerHTML=ss.length?ss.map(s=>`<div class="item row"><span><b>${esc(s.name)}</b><div class="small">${s.duration} minutos</div></span><b>${fmt(s.price,s.currency)}</b></div>`).join(''):'<div class="empty">Todavía no has agregado servicios.</div>';
- document.getElementById('appointmentList').innerHTML=as.length?as.slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).map(a=>{const c=cs.find(x=>x.id===a.clientId);return `<div class="item"><div class="row"><b>${esc(c?.name||'Clienta no encontrada')}</b><span class="pill">${esc(a.status)}</span></div><div>${esc(a.service)} · ${esc(a.date)} ${esc(a.time||'')}</div><div class="small">${esc(a.mode)} · ${a.duration||0} min · ${fmt(a.price,a.currency)}</div></div>`}).join(''):'<div class="empty">Todavía no hay citas.</div>';
- document.getElementById('movementList').innerHTML=ms.length?ms.slice().reverse().map(m=>`<div class="item row"><span><b>${esc(m.concept)}</b><div class="small">${esc(m.date)} · ${esc(m.type)}</div></span><b style="color:${m.type==='Ingreso'?'var(--green)':'var(--red)'}">${m.type==='Ingreso'?'+':'−'}${fmt(m.amount,m.currency)}</b></div>`).join(''):'<div class="empty">Todavía no hay movimientos.</div>';
- refreshClients();renderCalendar();document.getElementById('storageInfo').textContent=`${cs.length} clientas · ${ss.length} servicios · ${as.length} citas · ${ms.length} movimientos. Almacenamiento local activo; respaldo auxiliar: ${localStorage.getItem(mirrorKey)?'disponible':'pendiente de crear'}.`}
-async function refreshClients(){const cs=await all('clients'),q=document.getElementById('clientSearch').value.toLowerCase();const filtered=cs.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));document.getElementById('clientList').innerHTML=filtered.length?filtered.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="small">${esc(c.phone||'Sin teléfono')}</div>${c.notes?`<div class="small">${esc(c.notes)}</div>`:''}</div>`).join(''):'<div class="empty">No hay clientas que mostrar.</div>'}
-async function renderCalendar(){const [as,cs]=await Promise.all([all('appointments'),all('clients')]);const y=monthCursor.getFullYear(),m=monthCursor.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();document.getElementById('monthLabel').textContent=new Intl.DateTimeFormat('es',{month:'long',year:'numeric'}).format(monthCursor);const names=['D','L','M','X','J','V','S'];let html=names.map(n=>`<div style="text-align:center;font-size:11px;font-weight:800;padding:5px">${n}</div>`).join('');for(let i=0;i<first;i++)html+='<div></div>';for(let d=1;d<=days;d++){const date=isoDate(y,m,d),count=as.filter(a=>a.date===date&&a.status!=='Cancelada').length;html+=`<button type="button" data-date="${date}" style="min-height:43px;border:1px solid ${date===selectedDate?'#c2185b':'#f1d6e2'};border-radius:9px;background:${date===selectedDate?'#fce5ef':'white'};color:#34202b;font-weight:700">${d}${count?`<div style="font-size:9px;color:#c2185b">${count} cita${count>1?'s':''}</div>`:''}</button>`}const cal=document.getElementById('monthCalendar');cal.innerHTML=html;cal.querySelectorAll('button[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;document.getElementById('dayPicker').value=selectedDate;renderCalendar()}));const day=as.filter(a=>a.date===selectedDate&&a.status!=='Cancelada').sort((a,b)=>(a.time||'').localeCompare(b.time||''));document.getElementById('selectedDay').innerHTML=day.length?`<b>${selectedDate}</b> · ${day.length} cita(s): `+day.map(a=>{const c=cs.find(x=>x.id===a.clientId);return esc(c?.name||'Clienta')}).join(' · '):`<b>${selectedDate}</b> · No tienes citas registradas.`;document.getElementById('dailyAppointments').innerHTML=day.length?day.map(a=>{const c=cs.find(x=>x.id===a.clientId);return `<div class="item"><b>${esc(a.time||'Hora pendiente')} · ${esc(c?.name||'Clienta')}</b><div>${esc(a.service)} · ${a.duration||0} min</div><div class="small">${fmt(a.price,a.currency)} · ${esc(a.status)}</div></div>`}).join(''):'<div class="empty">No hay citas para este día.</div>'}
-document.getElementById('exportBtn').addEventListener('click',async()=>{const data={app:'Magic Nails',version:2,exportedAt:new Date().toISOString(),data:{}};for(const s of stores)data.data[s]=await all(s);const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='magic-nails-respaldo-'+dateToday()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});
-document.getElementById('importBtn').addEventListener('click',async()=>{const f=document.getElementById('importFile').files[0];if(!f){alert('Selecciona primero un archivo de respaldo.');return}if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;try{const data=JSON.parse(await f.text());if(data.app!=='Magic Nails'||!data.data)throw Error('Archivo no válido');for(const s of stores){await clearStore(s);for(const item of (data.data[s]||[]))await write(s,item,'put')}await snapshot();alert('Copia restaurada correctamente.');refresh()}catch(err){alert('No se pudo restaurar: '+err.message)}});
-(async()=>{try{db=await openDB();await recoverMirrorIfEmpty();await persist();await snapshot();await refresh();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(err){alert('No se pudo iniciar el almacenamiento: '+err.message)}})();
+const DB_NAME = 'MagicNailsDB', DB_VERSION = 3;
+let db, monthCursor = new Date(), selectedDate = dateToday();
+const stores = ['clients', 'appointments', 'movements', 'services', 'settings'];
+const mirrorKey = 'magicNailsEmergencyBackupV3';
+const legacyMirrorKey = 'magicNailsEmergencyBackupV2';
+
+const DEFAULT_SETTINGS = {
+  id: 'schedule',
+  workStart: '09:00',
+  workEnd: '18:00',
+  lunchEnabled: true,
+  lunchStart: '12:30',
+  lunchEnd: '13:30',
+  restDays: [0],
+  defaultHomeFee: 0
+};
+
+let currentSettings = { ...DEFAULT_SETTINGS };
+let selectedServiceIds = [];
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      for (const s of stores) {
+        if (!d.objectStoreNames.contains(s)) {
+          d.createObjectStore(s, s === 'settings' ? { keyPath: 'id' } : { keyPath: 'id', autoIncrement: true });
+        }
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function all(store) {
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(store).objectStore(store).getAll();
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function write(store, obj, method = 'put') {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const r = tx.objectStore(store)[method](obj);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function removeItem(store, id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const r = tx.objectStore(store).delete(id);
+    r.onsuccess = () => resolve();
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function clearStore(store) {
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(store, 'readwrite').objectStore(store).clear();
+    r.onsuccess = resolve;
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function fmt(n, c) {
+  return new Intl.NumberFormat('es', { maximumFractionDigits: 2 }).format(n || 0) + ' ' + c;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function formObj(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function dateToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function isoDate(y, m, d) {
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function timeToMin(t) {
+  if (!t || !t.includes(':')) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function minToTime(min) {
+  const h = Math.floor(min / 60) % 24;
+  const m = min % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function getDayOfWeek(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+async function snapshot() {
+  try {
+    const data = { app: 'Magic Nails', version: 3, exportedAt: new Date().toISOString(), data: {} };
+    for (const s of stores) data.data[s] = await all(s);
+    localStorage.setItem(mirrorKey, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    console.warn('No se pudo crear respaldo auxiliar', e);
+    return false;
+  }
+}
+
+async function recoverMirrorIfEmpty() {
+  const counts = await Promise.all(stores.map(all));
+  if (counts.reduce((sum, arr) => sum + arr.length, 0) > 0) return false;
+  try {
+    const raw = localStorage.getItem(mirrorKey) || localStorage.getItem(legacyMirrorKey);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data.app !== 'Magic Nails' || !data.data) return false;
+    for (const s of stores) {
+      for (const item of (data.data[s] || [])) await write(s, item, 'put');
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function persist() {
+  try {
+    if (navigator.storage?.persist) await navigator.storage.persist();
+  } catch (e) {}
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === tabId));
+  document.querySelectorAll('main section').forEach(x => x.classList.toggle('hidden', x.id !== tabId));
+  refresh();
+}
+
+document.getElementById('nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (b) switchTab(b.dataset.tab);
+});
+
+// --- CONFIGURACIÓN DE HORARIOS ---
+async function loadSettings() {
+  const list = await all('settings');
+  const saved = list.find(x => x.id === 'schedule');
+  currentSettings = saved ? { ...DEFAULT_SETTINGS, ...saved } : { ...DEFAULT_SETTINGS };
+  if (!saved) await write('settings', currentSettings, 'put');
+
+  const f = document.getElementById('scheduleForm');
+  f.workStart.value = currentSettings.workStart;
+  f.workEnd.value = currentSettings.workEnd;
+  f.lunchEnabled.checked = !!currentSettings.lunchEnabled;
+  f.lunchStart.value = currentSettings.lunchStart;
+  f.lunchEnd.value = currentSettings.lunchEnd;
+  f.defaultHomeFee.value = currentSettings.defaultHomeFee || 0;
+  document.getElementById('lunchTimesBox').classList.toggle('hidden', !currentSettings.lunchEnabled);
+
+  document.querySelectorAll('#restDaysGrid input[type=checkbox]').forEach(chk => {
+    chk.checked = (currentSettings.restDays || []).includes(Number(chk.value));
+  });
+}
+
+document.getElementById('lunchEnabled').addEventListener('change', e => {
+  document.getElementById('lunchTimesBox').classList.toggle('hidden', !e.target.checked);
+});
+
+document.getElementById('scheduleForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const restDays = Array.from(document.querySelectorAll('#restDaysGrid input:checked')).map(c => Number(c.value));
+  currentSettings = {
+    id: 'schedule',
+    workStart: f.workStart.value,
+    workEnd: f.workEnd.value,
+    lunchEnabled: f.lunchEnabled.checked,
+    lunchStart: f.lunchStart.value,
+    lunchEnd: f.lunchEnd.value,
+    restDays,
+    defaultHomeFee: Number(f.defaultHomeFee.value || 0)
+  };
+  await write('settings', currentSettings, 'put');
+  await snapshot();
+  alert('Configuración de horario guardada.');
+  refresh();
+});
+
+// --- CLIENTAS ---
+document.getElementById('clientForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const o = formObj(e.target);
+    const id = o.id ? Number(o.id) : null;
+    delete o.id;
+    const payload = { ...o, updatedAt: new Date().toISOString() };
+    if (id) payload.id = id;
+    else payload.createdAt = new Date().toISOString();
+
+    await write('clients', payload, id ? 'put' : 'add');
+    await snapshot();
+    resetClientForm();
+    await refresh();
+    alert(id ? 'Clienta actualizada.' : 'Clienta guardada correctamente.');
+  } catch (err) {
+    alert('No se pudo guardar la clienta: ' + err.message);
+  }
+});
+
+function resetClientForm() {
+  const f = document.getElementById('clientForm');
+  f.reset();
+  f.id.value = '';
+  document.getElementById('clientFormTitle').textContent = 'Agregar clienta';
+  document.getElementById('cancelClientEdit').classList.add('hidden');
+}
+
+document.getElementById('cancelClientEdit').addEventListener('click', resetClientForm);
+document.getElementById('clientSearch').addEventListener('input', refreshClients);
+
+window.editClient = async id => {
+  const c = (await all('clients')).find(x => x.id === id);
+  if (!c) return;
+  const f = document.getElementById('clientForm');
+  f.id.value = c.id;
+  f.name.value = c.name || '';
+  f.phone.value = c.phone || '';
+  f.address.value = c.address || '';
+  f.notes.value = c.notes || '';
+  document.getElementById('clientFormTitle').textContent = 'Editar clienta';
+  document.getElementById('cancelClientEdit').classList.remove('hidden');
+  f.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.deleteClient = async id => {
+  if (!confirm('¿Eliminar esta clienta? Sus citas pasadas conservarán el historial.')) return;
+  await removeItem('clients', id);
+  await snapshot();
+  refresh();
+};
+
+// --- SERVICIOS ---
+document.getElementById('serviceForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const o = formObj(e.target);
+    const id = o.id ? Number(o.id) : null;
+    delete o.id;
+    o.price = Number(o.price);
+    o.duration = Number(o.duration);
+    const payload = { ...o, updatedAt: new Date().toISOString() };
+    if (id) payload.id = id;
+    else payload.createdAt = new Date().toISOString();
+
+    await write('services', payload, id ? 'put' : 'add');
+    await snapshot();
+    resetServiceForm();
+    await refresh();
+    alert(id ? 'Servicio actualizado.' : 'Servicio guardado.');
+  } catch (err) {
+    alert('No se pudo guardar el servicio: ' + err.message);
+  }
+});
+
+function resetServiceForm() {
+  const f = document.getElementById('serviceForm');
+  f.reset();
+  f.id.value = '';
+  document.getElementById('serviceFormTitle').textContent = 'Agregar servicio';
+  document.getElementById('cancelServiceEdit').classList.add('hidden');
+}
+
+document.getElementById('cancelServiceEdit').addEventListener('click', resetServiceForm);
+
+window.editService = async id => {
+  const s = (await all('services')).find(x => x.id === id);
+  if (!s) return;
+  const f = document.getElementById('serviceForm');
+  f.id.value = s.id;
+  f.name.value = s.name;
+  f.price.value = s.price;
+  f.currency.value = s.currency;
+  f.duration.value = s.duration;
+  document.getElementById('serviceFormTitle').textContent = 'Editar servicio';
+  document.getElementById('cancelServiceEdit').classList.remove('hidden');
+  f.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.deleteService = async id => {
+  if (!confirm('¿Eliminar este servicio del catálogo?')) return;
+  await removeItem('services', id);
+  await snapshot();
+  refresh();
+};
+
+// --- CITAS: MULTISERVICIO, DOMICILIO Y VALIDACIÓN DE SOLAPAMIENTO ---
+async function recalculateAppointmentTotals(recalcBase = true) {
+  const ss = await all('services');
+  const chosen = ss.filter(s => selectedServiceIds.includes(s.id));
+  const mode = document.getElementById('appointmentMode').value;
+  const homeFeeInput = document.getElementById('appointmentHomeFee');
+  const homeBox = document.getElementById('homeFeeBox');
+
+  if (mode === 'A domicilio') {
+    homeBox.classList.remove('hidden');
+    if (Number(homeFeeInput.value) === 0 && currentSettings.defaultHomeFee > 0 && recalcBase) {
+      homeFeeInput.value = currentSettings.defaultHomeFee;
+    }
+  } else {
+    homeBox.classList.add('hidden');
+    homeFeeInput.value = 0;
+  }
+
+  const summaryEl = document.getElementById('selectedServicesSummary');
+  if (chosen.length) {
+    const totalDur = chosen.reduce((sum, s) => sum + Number(s.duration || 0), 0);
+    const totalSvcPrice = chosen.reduce((sum, s) => sum + Number(s.price || 0), 0);
+    const fee = mode === 'A domicilio' ? Number(homeFeeInput.value || 0) : 0;
+
+    summaryEl.innerHTML = `<b>${chosen.length} servicio(s):</b> ${chosen.map(s => esc(s.name)).join(' + ')} (${totalDur} min)`;
+    if (recalcBase) {
+      document.getElementById('appointmentDuration').value = totalDur;
+      document.getElementById('appointmentCurrency').value = chosen[0].currency;
+      document.getElementById('appointmentPrice').value = totalSvcPrice + fee;
+    }
+  } else {
+    summaryEl.textContent = 'Ningún servicio seleccionado.';
+    if (recalcBase && mode === 'A domicilio') {
+      document.getElementById('appointmentPrice').value = Number(homeFeeInput.value || 0);
+    }
+  }
+  validateAppointmentSlot();
+}
+
+document.getElementById('appointmentMode').addEventListener('change', () => recalculateAppointmentTotals(true));
+document.getElementById('appointmentHomeFee').addEventListener('input', () => recalculateAppointmentTotals(true));
+document.getElementById('appointmentDate').addEventListener('change', validateAppointmentSlot);
+document.getElementById('appointmentTime').addEventListener('input', validateAppointmentSlot);
+document.getElementById('appointmentDuration').addEventListener('input', validateAppointmentSlot);
+document.getElementById('appointmentStatus').addEventListener('change', validateAppointmentSlot);
+
+async function checkSlotConflicts(date, time, duration, ignoreId = null) {
+  const issues = [];
+  if (!date) return issues;
+
+  const dow = getDayOfWeek(date);
+  const dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  if ((currentSettings.restDays || []).includes(dow)) {
+    issues.push(`El ${dayNames[dow]} está configurado como día de descanso.`);
+  }
+
+  const startMin = timeToMin(time);
+  const dur = Number(duration || 0);
+  if (startMin === null || dur <= 0) return issues;
+  const endMin = startMin + dur;
+
+  const wStart = timeToMin(currentSettings.workStart);
+  const wEnd = timeToMin(currentSettings.workEnd);
+  if (wStart !== null && startMin < wStart) {
+    issues.push(`La cita empieza antes de tu hora de apertura (${currentSettings.workStart}).`);
+  }
+  if (wEnd !== null && endMin > wEnd) {
+    issues.push(`La cita termina a las ${minToTime(endMin)}, después de tu hora de cierre (${currentSettings.workEnd}).`);
+  }
+
+  if (currentSettings.lunchEnabled) {
+    const lStart = timeToMin(currentSettings.lunchStart);
+    const lEnd = timeToMin(currentSettings.lunchEnd);
+    if (lStart !== null && lEnd !== null && startMin < lEnd && endMin > lStart) {
+      issues.push(`Se cruza con tu horario de almuerzo (${currentSettings.lunchStart} - ${currentSettings.lunchEnd}).`);
+    }
+  }
+
+  const [as, cs] = await Promise.all([all('appointments'), all('clients')]);
+  const sameDay = as.filter(a => a.date === date && a.status !== 'Cancelada' && a.id !== ignoreId);
+  for (const a of sameDay) {
+    const aStart = timeToMin(a.time);
+    const aDur = Number(a.duration || 60);
+    if (aStart === null) continue;
+    const aEnd = aStart + aDur;
+    if (startMin < aEnd && endMin > aStart) {
+      const c = cs.find(x => x.id === a.clientId);
+      issues.push(`Horario superpuesto con ${c?.name || 'otra clienta'} (${a.time} - ${minToTime(aEnd)}).`);
+    }
+  }
+  return issues;
+}
+
+async function validateAppointmentSlot() {
+  const f = document.getElementById('appointmentForm');
+  const box = document.getElementById('scheduleValidation');
+  const status = f.status.value;
+  if (status === 'Cancelada') {
+    box.innerHTML = '';
+    return;
+  }
+  const ignoreId = f.id.value ? Number(f.id.value) : null;
+  const issues = await checkSlotConflicts(f.date.value, f.time.value, f.duration.value, ignoreId);
+  if (issues.length) {
+    box.innerHTML = `<div class="warn"><b>⚠ Atención en el horario:</b><br>• ${issues.map(esc).join('<br>• ')}</div>`;
+  } else if (f.date.value && f.time.value && f.duration.value) {
+    const end = minToTime(timeToMin(f.time.value) + Number(f.duration.value));
+    box.innerHTML = `<div class="okbox">✓ Horario disponible (${esc(f.time.value)} – ${end})</div>`;
+  } else {
+    box.innerHTML = '';
+  }
+}
+
+async function syncAutoIncomeForAppointment(appointment, clientName) {
+  if (appointment.status !== 'Realizada' || Number(appointment.price) <= 0) return false;
+  const ms = await all('movements');
+  const existing = ms.find(m => m.appointmentId === appointment.id && m.type === 'Ingreso');
+  const concept = `Cita: ${appointment.service} (${clientName})${appointment.mode === 'A domicilio' ? ' + Domicilio' : ''}`;
+
+  if (existing) {
+    await write('movements', {
+      ...existing,
+      concept,
+      amount: Number(appointment.price),
+      currency: appointment.currency,
+      date: appointment.date,
+      updatedAt: new Date().toISOString()
+    }, 'put');
+    return false;
+  } else {
+    await write('movements', {
+      type: 'Ingreso',
+      concept,
+      amount: Number(appointment.price),
+      currency: appointment.currency,
+      date: appointment.date,
+      appointmentId: appointment.id,
+      autoGenerated: true,
+      createdAt: new Date().toISOString()
+    }, 'add');
+    return true;
+  }
+}
+
+document.getElementById('appointmentForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const o = formObj(e.target);
+    const id = o.id ? Number(o.id) : null;
+    delete o.id;
+
+    if (o.status !== 'Cancelada') {
+      const conflicts = await checkSlotConflicts(o.date, o.time, o.duration, id);
+      if (conflicts.length) {
+        const proceed = confirm('Se detectaron conflictos de horario:\n\n• ' + conflicts.join('\n• ') + '\n\n¿Deseas guardar la cita de todas formas?');
+        if (!proceed) return;
+      }
+    }
+
+    const [ss, cs] = await Promise.all([all('services'), all('clients')]);
+    const chosenServices = ss.filter(s => selectedServiceIds.includes(s.id));
+    const serviceNames = chosenServices.length
+      ? chosenServices.map(s => s.name).join(' + ')
+      : (o.service || 'Servicio personalizado');
+
+    o.clientId = Number(o.clientId);
+    o.serviceIds = [...selectedServiceIds];
+    o.serviceId = chosenServices[0]?.id || null;
+    o.service = serviceNames;
+    o.duration = Number(o.duration || 0);
+    o.homeFee = o.mode === 'A domicilio' ? Number(o.homeFee || 0) : 0;
+    o.price = Number(o.price || 0);
+
+    const payload = { ...o, updatedAt: new Date().toISOString() };
+    if (id) payload.id = id;
+    else payload.createdAt = new Date().toISOString();
+
+    const savedId = await write('appointments', payload, id ? 'put' : 'add');
+    payload.id = id || savedId;
+
+    const client = cs.find(c => c.id === payload.clientId);
+    const incomeCreated = await syncAutoIncomeForAppointment(payload, client?.name || 'Clienta');
+
+    await snapshot();
+    selectedDate = payload.date;
+    document.getElementById('dayPicker').value = selectedDate;
+    resetAppointmentForm();
+    await refresh();
+
+    alert(
+      (id ? 'Cita actualizada correctamente.' : 'Cita guardada correctamente.') +
+      (incomeCreated ? '\n💰 Se registró automáticamente el ingreso en caja.' : '')
+    );
+  } catch (err) {
+    alert('No se pudo guardar la cita: ' + err.message);
+  }
+});
+
+function resetAppointmentForm() {
+  const f = document.getElementById('appointmentForm');
+  f.reset();
+  f.id.value = '';
+  f.date.value = selectedDate || dateToday();
+  selectedServiceIds = [];
+  document.getElementById('appointmentFormTitle').textContent = 'Nueva cita';
+  document.getElementById('cancelAppointmentEdit').classList.add('hidden');
+  document.getElementById('homeFeeBox').classList.add('hidden');
+  document.getElementById('scheduleValidation').innerHTML = '';
+  renderServiceCheckboxes();
+}
+
+document.getElementById('cancelAppointmentEdit').addEventListener('click', resetAppointmentForm);
+
+window.editAppointment = async id => {
+  const a = (await all('appointments')).find(x => x.id === id);
+  if (!a) return;
+  switchTab('citas');
+  const f = document.getElementById('appointmentForm');
+  f.id.value = a.id;
+  f.clientId.value = a.clientId;
+  f.date.value = a.date;
+  f.time.value = a.time || '';
+  f.duration.value = a.duration || 60;
+  f.currency.value = a.currency || 'CUP';
+  f.mode.value = a.mode || 'En mi espacio';
+  f.homeFee.value = a.homeFee || 0;
+  f.price.value = a.price || 0;
+  f.status.value = a.status || 'Pendiente';
+  f.notes.value = a.notes || '';
+
+  if (Array.isArray(a.serviceIds) && a.serviceIds.length) {
+    selectedServiceIds = [...a.serviceIds];
+  } else if (a.serviceId) {
+    selectedServiceIds = [a.serviceId];
+  } else {
+    selectedServiceIds = [];
+  }
+
+  document.getElementById('homeFeeBox').classList.toggle('hidden', f.mode.value !== 'A domicilio');
+  document.getElementById('appointmentFormTitle').textContent = 'Editar cita';
+  document.getElementById('cancelAppointmentEdit').classList.remove('hidden');
+  await renderServiceCheckboxes(false);
+  validateAppointmentSlot();
+  document.getElementById('appointmentCard').scrollIntoView({ behavior: 'smooth' });
+};
+
+window.completeAppointment = async id => {
+  const [as, cs] = await Promise.all([all('appointments'), all('clients')]);
+  const a = as.find(x => x.id === id);
+  if (!a) return;
+  a.status = 'Realizada';
+  a.updatedAt = new Date().toISOString();
+  await write('appointments', a, 'put');
+  const c = cs.find(x => x.id === a.clientId);
+  const created = await syncAutoIncomeForAppointment(a, c?.name || 'Clienta');
+  await snapshot();
+  await refresh();
+  alert(created ? 'Cita marcada como Realizada y registrada en Ingresos.' : 'Cita marcada como Realizada.');
+};
+
+window.deleteAppointment = async id => {
+  if (!confirm('¿Eliminar esta cita definitivamente?')) return;
+  await removeItem('appointments', id);
+  await snapshot();
+  refresh();
+};
+
+// --- INGRESOS Y GASTOS ---
+document.getElementById('movementForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const o = formObj(e.target);
+    const id = o.id ? Number(o.id) : null;
+    delete o.id;
+    o.amount = Number(o.amount);
+    o.appointmentId = o.appointmentId ? Number(o.appointmentId) : null;
+    const payload = { ...o, updatedAt: new Date().toISOString() };
+    if (id) payload.id = id;
+    else payload.createdAt = new Date().toISOString();
+
+    await write('movements', payload, id ? 'put' : 'add');
+    await snapshot();
+    resetMovementForm();
+    await refresh();
+    alert(id ? 'Movimiento actualizado.' : 'Movimiento guardado.');
+  } catch (err) {
+    alert('No se pudo guardar el movimiento: ' + err.message);
+  }
+});
+
+function resetMovementForm() {
+  const f = document.getElementById('movementForm');
+  f.reset();
+  f.id.value = '';
+  f.date.value = dateToday();
+  document.getElementById('movementFormTitle').textContent = 'Registrar movimiento';
+  document.getElementById('cancelMovementEdit').classList.add('hidden');
+}
+
+document.getElementById('cancelMovementEdit').addEventListener('click', resetMovementForm);
+
+window.editMovement = async id => {
+  const m = (await all('movements')).find(x => x.id === id);
+  if (!m) return;
+  const f = document.getElementById('movementForm');
+  f.id.value = m.id;
+  f.type.value = m.type;
+  f.concept.value = m.concept;
+  f.amount.value = m.amount;
+  f.currency.value = m.currency;
+  f.date.value = m.date;
+  f.appointmentId.value = m.appointmentId || '';
+  document.getElementById('movementFormTitle').textContent = 'Editar movimiento';
+  document.getElementById('cancelMovementEdit').classList.remove('hidden');
+  f.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.deleteMovement = async id => {
+  if (!confirm('¿Eliminar este movimiento financiero?')) return;
+  await removeItem('movements', id);
+  await snapshot();
+  refresh();
+};
+
+// --- RENDERIZADO GENERAL ---
+async function renderServiceCheckboxes(recalc = true) {
+  const ss = await all('services');
+  const box = document.getElementById('serviceCheckboxes');
+  if (!ss.length) {
+    box.innerHTML = '<div class="small" style="padding:6px">Aún no tienes servicios creados. Agrégalos en la pestaña <b>Servicios</b> o escribe el precio manual abajo.</div>';
+    return;
+  }
+  box.innerHTML = ss.map(s => `
+    <label class="svc-opt">
+      <span style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" value="${s.id}" ${selectedServiceIds.includes(s.id) ? 'checked' : ''}>
+        <span>${esc(s.name)} <span class="small">(${s.duration} min)</span></span>
+      </span>
+      <b>${fmt(s.price, s.currency)}</b>
+    </label>
+  `).join('');
+
+  box.querySelectorAll('input[type=checkbox]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const sid = Number(chk.value);
+      if (chk.checked && !selectedServiceIds.includes(sid)) selectedServiceIds.push(sid);
+      if (!chk.checked) selectedServiceIds = selectedServiceIds.filter(x => x !== sid);
+      recalculateAppointmentTotals(true);
+    });
+  });
+
+  if (recalc) recalculateAppointmentTotals(false);
+}
+
+async function refresh() {
+  const [cs, as, ms, ss] = await Promise.all(['clients', 'appointments', 'movements', 'services'].map(all));
+  const today = dateToday();
+
+  document.getElementById('mClients').textContent = cs.length;
+  document.getElementById('mAppointments').textContent = as.filter(a => a.status === 'Pendiente').length;
+
+  for (const c of ['CUP', 'USD']) {
+    const inc = ms.filter(m => m.currency === c && m.type === 'Ingreso').reduce((s, m) => s + m.amount, 0);
+    const exp = ms.filter(m => m.currency === c && m.type === 'Gasto').reduce((s, m) => s + m.amount, 0);
+    document.getElementById(c === 'CUP' ? 'mCUP' : 'mUSD').textContent = fmt(inc - exp, c);
+    document.getElementById(c === 'CUP' ? 'incCUP' : 'incUSD').textContent = fmt(inc, c);
+    document.getElementById(c === 'CUP' ? 'expCUP' : 'expUSD').textContent = fmt(exp, c);
+  }
+
+  const todayApts = as.filter(a => a.date === today && a.status !== 'Cancelada').sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  document.getElementById('todaySummary').innerHTML = todayApts.length
+    ? todayApts.map(a => {
+        const c = cs.find(x => x.id === a.clientId);
+        return `<div class="item row">
+          <span><b>${esc(a.time || '--:--')} · ${esc(c?.name || 'Clienta')}</b><div class="small">${esc(a.service)} (${a.duration} min)</div></span>
+          <span class="pill ${a.status === 'Realizada' ? 'done' : ''}">${esc(a.status)}</span>
+        </div>`;
+      }).join('')
+    : '<div class="empty">No hay citas programadas para hoy.</div>';
+
+  document.getElementById('recent').innerHTML = ms.length
+    ? ms.slice(-5).reverse().map(m => `<div class="item row"><span>${esc(m.concept)}<div class="small">${esc(m.date)} · ${esc(m.type)}</div></span><b>${fmt(m.amount, m.currency)}</b></div>`).join('')
+    : '<div class="empty">Todavía no hay movimientos.</div>';
+
+  const csel = document.getElementById('appointmentClient'), cur = csel.value;
+  csel.innerHTML = '<option value="">Selecciona una clienta</option>' + cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if (cur) csel.value = cur;
+
+  await renderServiceCheckboxes(false);
+
+  const asel = document.getElementById('movementAppointment');
+  asel.innerHTML = '<option value="">Sin asociar</option>' + as.map(a => {
+    const c = cs.find(x => x.id === a.clientId);
+    return `<option value="${a.id}">${esc(a.date)} · ${esc(c?.name || 'Clienta')} (${esc(a.service)})</option>`;
+  }).join('');
+
+  document.getElementById('serviceList').innerHTML = ss.length
+    ? ss.map(s => `<div class="item row">
+        <span><b>${esc(s.name)}</b><div class="small">${s.duration} minutos</div></span>
+        <div style="text-align:right">
+          <b>${fmt(s.price, s.currency)}</b>
+          <div class="actions" style="justify-content:flex-end">
+            <button class="secondary" type="button" onclick="editService(${s.id})">Editar</button>
+            <button class="danger" type="button" onclick="deleteService(${s.id})">Eliminar</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Todavía no has agregado servicios.</div>';
+
+  document.getElementById('appointmentList').innerHTML = as.length
+    ? as.slice().sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''))).map(a => renderAppointmentCard(a, cs)).join('')
+    : '<div class="empty">Todavía no hay citas.</div>';
+
+  document.getElementById('movementList').innerHTML = ms.length
+    ? ms.slice().reverse().map(m => `<div class="item row">
+        <span><b>${esc(m.concept)}</b><div class="small">${esc(m.date)} · ${esc(m.type)}${m.autoGenerated ? ' · Automático' : ''}</div></span>
+        <div style="text-align:right">
+          <b style="color:${m.type === 'Ingreso' ? 'var(--green)' : 'var(--red)'}">${m.type === 'Ingreso' ? '+' : '−'}${fmt(m.amount, m.currency)}</b>
+          <div class="actions" style="justify-content:flex-end">
+            <button class="secondary" type="button" onclick="editMovement(${m.id})">Editar</button>
+            <button class="danger" type="button" onclick="deleteMovement(${m.id})">Eliminar</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Todavía no hay movimientos.</div>';
+
+  await refreshClients();
+  await renderCalendar();
+
+  document.getElementById('storageInfo').textContent =
+    `${cs.length} clientas · ${ss.length} servicios · ${as.length} citas · ${ms.length} movimientos. Almacenamiento offline activo; respaldo espejo: ${localStorage.getItem(mirrorKey) ? 'disponible' : 'pendiente'}.`;
+}
+
+function renderAppointmentCard(a, cs) {
+  const c = cs.find(x => x.id === a.clientId);
+  const pillClass = a.status === 'Realizada' ? 'done' : (a.status === 'Cancelada' ? 'cancel' : '');
+  const endTime = (a.time && a.duration) ? ` - ${minToTime(timeToMin(a.time) + Number(a.duration))}` : '';
+  const domText = a.mode === 'A domicilio' ? ` · A domicilio${Number(a.homeFee) > 0 ? ` (+${fmt(a.homeFee, a.currency)})` : ''}` : ' · En mi espacio';
+
+  return `<div class="item">
+    <div class="row">
+      <b>${esc(c?.name || 'Clienta no encontrada')}</b>
+      <span class="pill ${pillClass}">${esc(a.status)}</span>
+    </div>
+    <div>${esc(a.service)}</div>
+    <div class="small">📅 ${esc(a.date)} · ⏰ ${esc(a.time || 'Sin hora')}${endTime} (${a.duration || 0} min)</div>
+    <div class="small">💰 <b>${fmt(a.price, a.currency)}</b>${domText}</div>
+    ${a.notes ? `<div class="small">📝 ${esc(a.notes)}</div>` : ''}
+    <div class="actions">
+      ${a.status === 'Pendiente' ? `<button class="success" type="button" onclick="completeAppointment(${a.id})">✓ Completar y cobrar</button>` : ''}
+      <button class="secondary" type="button" onclick="editAppointment(${a.id})">Editar</button>
+      <button class="danger" type="button" onclick="deleteAppointment(${a.id})">Eliminar</button>
+    </div>
+  </div>`;
+}
+
+async function refreshClients() {
+  const cs = await all('clients');
+  const q = document.getElementById('clientSearch').value.toLowerCase();
+  const filtered = cs.filter(c => `${c.name} ${c.phone || ''} ${c.address || ''}`.toLowerCase().includes(q));
+  document.getElementById('clientList').innerHTML = filtered.length
+    ? filtered.map(c => `<div class="item row">
+        <div>
+          <b>${esc(c.name)}</b>
+          <div class="small">${esc(c.phone || 'Sin teléfono')}${c.address ? ' · 📍 ' + esc(c.address) : ''}</div>
+          ${c.notes ? `<div class="small">${esc(c.notes)}</div>` : ''}
+        </div>
+        <div class="actions">
+          <button class="secondary" type="button" onclick="editClient(${c.id})">Editar</button>
+          <button class="danger" type="button" onclick="deleteClient(${c.id})">Eliminar</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">No hay clientas que mostrar.</div>';
+}
+
+// --- CALENDARIO MENSUAL Y DIARIO ---
+document.getElementById('prevMonth').addEventListener('click', () => {
+  monthCursor.setMonth(monthCursor.getMonth() - 1);
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  monthCursor.setMonth(monthCursor.getMonth() + 1);
+  renderCalendar();
+});
+document.getElementById('dayPicker').value = selectedDate;
+document.getElementById('dayPicker').addEventListener('change', e => {
+  selectedDate = e.target.value;
+  document.getElementById('appointmentDate').value = selectedDate;
+  renderCalendar();
+});
+
+async function renderCalendar() {
+  const [as, cs] = await Promise.all([all('appointments'), all('clients')]);
+  const y = monthCursor.getFullYear(), m = monthCursor.getMonth();
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+
+  document.getElementById('monthLabel').textContent = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(monthCursor);
+  const names = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  let html = names.map(n => `<div style="text-align:center;font-size:11px;font-weight:800;padding:5px">${n}</div>`).join('');
+  for (let i = 0; i < first; i++) html += '<div></div>';
+
+  for (let d = 1; d <= days; d++) {
+    const date = isoDate(y, m, d);
+    const dow = getDayOfWeek(date);
+    const isRest = (currentSettings.restDays || []).includes(dow);
+    const count = as.filter(a => a.date === date && a.status !== 'Cancelada').length;
+    const isSel = date === selectedDate;
+    const bg = isSel ? '#fce5ef' : (isRest ? '#f6f1f3' : 'white');
+    const border = isSel ? '#c2185b' : '#f1d6e2';
+
+    html += `<button type="button" data-date="${date}" style="min-height:46px;border:1px solid ${border};border-radius:9px;background:${bg};color:#34202b;font-weight:700;cursor:pointer;padding:3px">
+      ${d}
+      ${count ? `<div style="font-size:9px;color:#c2185b">${count} cita${count > 1 ? 's' : ''}</div>` : (isRest ? '<div style="font-size:8px;color:#9b8490">Libre</div>' : '')}
+    </button>`;
+  }
+
+  const cal = document.getElementById('monthCalendar');
+  cal.innerHTML = html;
+  cal.querySelectorAll('button[data-date]').forEach(b => b.addEventListener('click', () => {
+    selectedDate = b.dataset.date;
+    document.getElementById('dayPicker').value = selectedDate;
+    document.getElementById('appointmentDate').value = selectedDate;
+    validateAppointmentSlot();
+    renderCalendar();
+  }));
+
+  const day = as.filter(a => a.date === selectedDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const activeDay = day.filter(a => a.status !== 'Cancelada');
+  document.getElementById('selectedDay').innerHTML = activeDay.length
+    ? `<b>${selectedDate}</b> · ${activeDay.length} cita(s): ` + activeDay.map(a => esc(cs.find(x => x.id === a.clientId)?.name || 'Clienta')).join(' · ')
+    : `<b>${selectedDate}</b> · Sin citas activas.`;
+
+  document.getElementById('dailyAppointments').innerHTML = day.length
+    ? day.map(a => renderAppointmentCard(a, cs)).join('')
+    : '<div class="empty">No hay citas para este día.</div>';
+}
+
+// --- COPIAS DE SEGURIDAD ---
+document.getElementById('exportBtn').addEventListener('click', async () => {
+  const data = { app: 'Magic Nails', version: 3, exportedAt: new Date().toISOString(), data: {} };
+  for (const s of stores) data.data[s] = await all(s);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url;
+  a.download = 'magic-nails-respaldo-' + dateToday() + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+
+document.getElementById('importBtn').addEventListener('click', async () => {
+  const f = document.getElementById('importFile').files[0];
+  if (!f) { alert('Selecciona primero un archivo de respaldo.'); return; }
+  if (!confirm('Esto reemplazará los datos actuales de este dispositivo. ¿Continuar?')) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'Magic Nails' || !data.data) throw Error('Archivo no válido');
+    for (const s of stores) {
+      await clearStore(s);
+      for (const item of (data.data[s] || [])) await write(s, item, 'put');
+    }
+    await loadSettings();
+    await snapshot();
+    alert('Copia restaurada correctamente.');
+    refresh();
+  } catch (err) {
+    alert('No se pudo restaurar: ' + err.message);
+  }
+});
+
+// --- INICIALIZACIÓN ---
+document.querySelectorAll('form input[type=date]').forEach(x => x.value = dateToday());
+
+(async () => {
+  try {
+    db = await openDB();
+    await recoverMirrorIfEmpty();
+    await loadSettings();
+    await persist();
+    await snapshot();
+    await refresh();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  } catch (err) {
+    alert('No se pudo iniciar el almacenamiento: ' + err.message);
+  }
+})();
 </script>
-</body></html>
+</body>
+</html>
