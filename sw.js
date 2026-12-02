@@ -1,4 +1,4 @@
-const CACHE = 'magic-nails-v3.1';
+const CACHE = 'magic-nails-v3.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
