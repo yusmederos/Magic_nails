@@ -52,6 +52,8 @@ button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-r
 .days-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
 .day-chk{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;font-size:13px;font-weight:600;cursor:pointer}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.month-card{border:1px solid #f2dbe5;background:#fffafd;border-radius:12px;padding:12px;margin-bottom:10px}
+.month-title{font-weight:800;color:#8d1749;text-transform:capitalize;margin-bottom:6px}
 footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -326,13 +328,25 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
    </div>
   </form>
  </div>
+
+ <div class="card">
+  <h3>Resumen por mes</h3>
+  <label>Filtrar historial por mes</label>
+  <select id="monthFilter"><option value="all">Todos los meses</option></select>
+  <div id="monthlySummary" style="margin-top:10px"></div>
+ </div>
+
  <div class="grid">
   <div class="card"><div class="label">Ingresos CUP</div><div class="metric" id="incCUP">0</div></div>
   <div class="card"><div class="label">Gastos CUP</div><div class="metric" id="expCUP">0</div></div>
   <div class="card"><div class="label">Ingresos USD</div><div class="metric" id="incUSD">0</div></div>
   <div class="card"><div class="label">Gastos USD</div><div class="metric" id="expUSD">0</div></div>
  </div>
- <div class="card"><h3>Historial</h3><div id="movementList"></div></div>
+
+ <div class="card">
+  <h3 id="movementListTitle">Historial</h3>
+  <div id="movementList"></div>
+ </div>
 </section>
 
 <section id="respaldo" class="hidden">
@@ -378,6 +392,7 @@ const DEFAULT_SETTINGS = {
 
 let currentSettings = { ...DEFAULT_SETTINGS };
 let selectedServiceIds = [];
+let selectedMonthFilter = 'all';
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -450,6 +465,16 @@ function isoDate(y, m, d) {
   return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+function monthKeyFromDate(dateStr) {
+  return (dateStr || '').slice(0, 7);
+}
+
+function formatMonthLabel(ym) {
+  if (!ym || !ym.includes('-')) return 'Sin fecha';
+  const [y, m] = ym.split('-').map(Number);
+  return new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+}
+
 function timeToMin(t) {
   if (!t || !t.includes(':')) return null;
   const [h, m] = t.split(':').map(Number);
@@ -513,7 +538,6 @@ document.getElementById('nav').addEventListener('click', e => {
   if (b) switchTab(b.dataset.tab);
 });
 
-// --- CONFIGURACIÓN DE HORARIOS ---
 async function loadSettings() {
   const list = await all('settings');
   const saved = list.find(x => x.id === 'schedule');
@@ -558,7 +582,6 @@ document.getElementById('scheduleForm').addEventListener('submit', async e => {
   refresh();
 });
 
-// --- CLIENTAS ---
 document.getElementById('clientForm').addEventListener('submit', async e => {
   e.preventDefault();
   try {
@@ -611,7 +634,6 @@ window.deleteClient = async id => {
   refresh();
 };
 
-// --- SERVICIOS ---
 document.getElementById('serviceForm').addEventListener('submit', async e => {
   e.preventDefault();
   try {
@@ -665,7 +687,6 @@ window.deleteService = async id => {
   refresh();
 };
 
-// --- CITAS: MULTISERVICIO, DOMICILIO Y VALIDACIÓN DE SOLAPAMIENTO ---
 async function recalculateAppointmentTotals(recalcBase = true) {
   const ss = await all('services');
   const chosen = ss.filter(s => selectedServiceIds.includes(s.id));
@@ -932,7 +953,6 @@ window.deleteAppointment = async id => {
   refresh();
 };
 
-// --- INGRESOS Y GASTOS ---
 document.getElementById('movementForm').addEventListener('submit', async e => {
   e.preventDefault();
   try {
@@ -965,6 +985,10 @@ function resetMovementForm() {
 }
 
 document.getElementById('cancelMovementEdit').addEventListener('click', resetMovementForm);
+document.getElementById('monthFilter').addEventListener('change', e => {
+  selectedMonthFilter = e.target.value;
+  refresh();
+});
 
 window.editMovement = async id => {
   const m = (await all('movements')).find(x => x.id === id);
@@ -989,7 +1013,44 @@ window.deleteMovement = async id => {
   refresh();
 };
 
-// --- RENDERIZADO GENERAL ---
+function renderMonthlyBreakdown(ms) {
+  const filterEl = document.getElementById('monthFilter');
+  const summaryEl = document.getElementById('monthlySummary');
+
+  const months = Array.from(new Set(ms.map(m => monthKeyFromDate(m.date)).filter(Boolean))).sort().reverse();
+  if (selectedMonthFilter !== 'all' && !months.includes(selectedMonthFilter)) {
+    selectedMonthFilter = 'all';
+  }
+
+  filterEl.innerHTML = '<option value="all">Todos los meses</option>' +
+    months.map(ym => `<option value="${esc(ym)}">${esc(formatMonthLabel(ym))} (${esc(ym)})</option>`).join('');
+  filterEl.value = selectedMonthFilter;
+
+  const targetMonths = selectedMonthFilter === 'all' ? months : [selectedMonthFilter];
+  if (!targetMonths.length) {
+    summaryEl.innerHTML = '<div class="empty">Todavía no hay movimientos mensuales para mostrar.</div>';
+    return;
+  }
+
+  summaryEl.innerHTML = targetMonths.map(ym => {
+    const items = ms.filter(m => monthKeyFromDate(m.date) === ym);
+    const incCUP = items.filter(m => m.currency === 'CUP' && m.type === 'Ingreso').reduce((s, m) => s + m.amount, 0);
+    const expCUP = items.filter(m => m.currency === 'CUP' && m.type === 'Gasto').reduce((s, m) => s + m.amount, 0);
+    const incUSD = items.filter(m => m.currency === 'USD' && m.type === 'Ingreso').reduce((s, m) => s + m.amount, 0);
+    const expUSD = items.filter(m => m.currency === 'USD' && m.type === 'Gasto').reduce((s, m) => s + m.amount, 0);
+
+    return `<div class="month-card">
+      <div class="row">
+        <div class="month-title">${esc(formatMonthLabel(ym))}</div>
+        <span class="pill">${items.length} mov.</span>
+      </div>
+      <div class="small" style="color:var(--green)"><b>Ingresos:</b> ${fmt(incCUP, 'CUP')} · ${fmt(incUSD, 'USD')}</div>
+      <div class="small" style="color:var(--red)"><b>Gastos:</b> ${fmt(expCUP, 'CUP')} · ${fmt(expUSD, 'USD')}</div>
+      <div class="small" style="margin-top:4px;color:var(--ink)"><b>Balance del mes:</b> ${fmt(incCUP - expCUP, 'CUP')} · ${fmt(incUSD - expUSD, 'USD')}</div>
+    </div>`;
+  }).join('');
+}
+
 async function renderServiceCheckboxes(recalc = true) {
   const ss = await all('services');
   const box = document.getElementById('serviceCheckboxes');
@@ -1078,8 +1139,18 @@ async function refresh() {
     ? as.slice().sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''))).map(a => renderAppointmentCard(a, cs)).join('')
     : '<div class="empty">Todavía no hay citas.</div>';
 
-  document.getElementById('movementList').innerHTML = ms.length
-    ? ms.slice().reverse().map(m => `<div class="item row">
+  renderMonthlyBreakdown(ms);
+
+  const filteredMovements = selectedMonthFilter === 'all'
+    ? ms
+    : ms.filter(m => monthKeyFromDate(m.date) === selectedMonthFilter);
+
+  document.getElementById('movementListTitle').textContent = selectedMonthFilter === 'all'
+    ? 'Historial'
+    : `Historial · ${formatMonthLabel(selectedMonthFilter)}`;
+
+  document.getElementById('movementList').innerHTML = filteredMovements.length
+    ? filteredMovements.slice().reverse().map(m => `<div class="item row">
         <span><b>${esc(m.concept)}</b><div class="small">${esc(m.date)} · ${esc(m.type)}${m.autoGenerated ? ' · Automático' : ''}</div></span>
         <div style="text-align:right">
           <b style="color:${m.type === 'Ingreso' ? 'var(--green)' : 'var(--red)'}">${m.type === 'Ingreso' ? '+' : '−'}${fmt(m.amount, m.currency)}</b>
@@ -1089,7 +1160,7 @@ async function refresh() {
           </div>
         </div>
       </div>`).join('')
-    : '<div class="empty">Todavía no hay movimientos.</div>';
+    : '<div class="empty">No hay movimientos en este período.</div>';
 
   await refreshClients();
   await renderCalendar();
@@ -1140,7 +1211,6 @@ async function refreshClients() {
     : '<div class="empty">No hay clientas que mostrar.</div>';
 }
 
-// --- CALENDARIO MENSUAL Y DIARIO ---
 document.getElementById('prevMonth').addEventListener('click', () => {
   monthCursor.setMonth(monthCursor.getMonth() - 1);
   renderCalendar();
@@ -1202,7 +1272,6 @@ async function renderCalendar() {
     : '<div class="empty">No hay citas para este día.</div>';
 }
 
-// --- COPIAS DE SEGURIDAD ---
 document.getElementById('exportBtn').addEventListener('click', async () => {
   const data = { app: 'Magic Nails', version: 3, exportedAt: new Date().toISOString(), data: {} };
   for (const s of stores) data.data[s] = await all(s);
@@ -1234,7 +1303,6 @@ document.getElementById('importBtn').addEventListener('click', async () => {
   }
 });
 
-// --- INICIALIZACIÓN ---
 document.querySelectorAll('form input[type=date]').forEach(x => x.value = dateToday());
 
 (async () => {
