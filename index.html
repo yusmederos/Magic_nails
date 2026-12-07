@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#c2185b">
-<meta name="description" content="Gestión de Magic Nails: clientas, servicios, citas, horarios, ingresos y gastos.">
+<meta name="description" content="Gestión de Magic Nails: clientas, servicios, citas, horarios, productos, ingresos y gastos.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Magic Nails · Gestión v3</title>
@@ -32,6 +32,7 @@ label{font-size:12px;font-weight:700;color:#684151;display:block}
 button.primary{background:linear-gradient(100deg,var(--pink),var(--hot));color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:750;cursor:pointer}
 button.secondary{background:#fff0f6;color:#9c1e54;border:1px solid #edc6d8;border-radius:10px;padding:8px 12px;font-weight:650;cursor:pointer;font-size:12px}
 button.success{background:#e8f7f0;color:var(--green);border:1px solid #b6e3cd;border-radius:10px;padding:8px 10px;font-weight:650;cursor:pointer;font-size:12px}
+button.warnbtn{background:#fff6e0;color:var(--amber);border:1px solid #f0d38a;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer;font-size:12px}
 button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -41,6 +42,7 @@ button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-r
 .pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#fce5ef;color:#8d1749;font-weight:650}
 .pill.done{background:#e6f6ee;color:var(--green)}
 .pill.cancel{background:#f3eef0;color:#7a6870}
+.pill.out{background:#fff1e6;color:var(--amber)}
 .empty{color:#927b86;text-align:center;padding:20px;font-size:13px}
 .hidden{display:none!important}
 .notice{background:#fff5d9;border:1px solid #f1d58b;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;margin-bottom:12px}
@@ -55,6 +57,7 @@ button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-r
 .month-card{border:1px solid #f2dbe5;background:#fffafd;border-radius:12px;padding:12px;margin-bottom:10px}
 .month-title{font-weight:800;color:#8d1749;text-transform:capitalize;margin-bottom:6px}
 .month-box{background:#fff;border:1px solid #f4e4eb;border-radius:10px;padding:8px 10px;margin-top:6px}
+.prod-result{background:#fff5d9;border:1px solid #f1d58b;border-radius:10px;padding:10px;margin-top:8px;font-size:12px;line-height:1.5}
 footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -72,6 +75,7 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
  <button data-tab="servicios">Servicios</button>
  <button data-tab="citas">Citas</button>
  <button data-tab="horario">Horario</button>
+ <button data-tab="productos">Productos</button>
  <button data-tab="movimientos">Ingresos y gastos</button>
  <button data-tab="respaldo">Respaldo</button>
 </nav>
@@ -299,6 +303,62 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
  </div>
 </section>
 
+<section id="productos" class="hidden">
+ <h2>Control de productos e insumos</h2>
+ <div class="card" id="productCard">
+  <h3 id="productFormTitle">Registrar compra de producto</h3>
+  <form id="productForm">
+   <input type="hidden" name="id">
+   <label>Nombre del producto *</label>
+   <input name="name" required placeholder="Ej. Acrílico cover rosado / Base rubber / Polygel">
+
+   <div class="two-col">
+    <div>
+     <label>Cantidad comprada *</label>
+     <input name="quantity" type="number" min="0.01" step="0.01" required value="1" placeholder="Ej. 1">
+    </div>
+    <div>
+     <label>Fecha de compra / registro *</label>
+     <input name="purchaseDate" id="productPurchaseDate" type="date" required>
+    </div>
+   </div>
+
+   <div class="two-col">
+    <div>
+     <label>Precio total *</label>
+     <input name="price" type="number" min="0" step="0.01" required placeholder="0">
+    </div>
+    <div>
+     <label>Moneda</label>
+     <select name="currency"><option>CUP</option><option>USD</option></select>
+    </div>
+   </div>
+
+   <label>Servicios donde se utiliza este producto (elige 1 o más)</label>
+   <div id="productServiceCheckboxes" class="svc-picker"></div>
+   <div id="productSelectedServicesSummary" class="small" style="margin-bottom:10px">Ningún servicio seleccionado.</div>
+
+   <label>Notas (opcional)</label>
+   <input name="notes" placeholder="Ej. Marca, tienda, presentación en onzas o gramos...">
+
+   <div class="actions">
+    <button class="primary" type="submit">Guardar producto</button>
+    <button class="secondary hidden" type="button" id="cancelProductEdit">Cancelar edición</button>
+   </div>
+  </form>
+ </div>
+
+ <div class="card">
+  <h3>Productos activos</h3>
+  <div id="activeProductList"></div>
+ </div>
+
+ <div class="card">
+  <h3>Historial de productos agotados</h3>
+  <div id="exhaustedProductList"></div>
+ </div>
+</section>
+
 <section id="movimientos" class="hidden">
  <h2>Ingresos y gastos</h2>
  <div class="card">
@@ -355,7 +415,7 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
  <div class="notice">Guarda el archivo exportado en un lugar seguro (WhatsApp contigo misma, Google Drive o iCloud). Para recuperar tus datos en otro teléfono, abre Magic Nails allí y selecciona el archivo de respaldo. No compartas el archivo: contiene información de tus clientas.</div>
  <div class="card">
   <h3>Crear copia</h3>
-  <p class="small">Exporta clientas, servicios, citas, ingresos, gastos y configuración de horarios en un archivo JSON.</p>
+  <p class="small">Exporta clientas, servicios, citas, productos, ingresos, gastos y configuración de horarios en un archivo JSON.</p>
   <button class="primary" id="exportBtn" type="button">Descargar copia de seguridad</button>
  </div>
  <div class="card">
@@ -374,9 +434,9 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
 <footer>MAGIC NAILS v3.0 · Gestión privada en tu dispositivo</footer>
 
 <script>
-const DB_NAME = 'MagicNailsDB', DB_VERSION = 3;
+const DB_NAME = 'MagicNailsDB', DB_VERSION = 4;
 let db, monthCursor = new Date(), selectedDate = dateToday();
-const stores = ['clients', 'appointments', 'movements', 'services', 'settings'];
+const stores = ['clients', 'appointments', 'movements', 'services', 'settings', 'products'];
 const mirrorKey = 'magicNailsEmergencyBackupV3';
 const legacyMirrorKey = 'magicNailsEmergencyBackupV2';
 
@@ -393,6 +453,7 @@ const DEFAULT_SETTINGS = {
 
 let currentSettings = { ...DEFAULT_SETTINGS };
 let selectedServiceIds = [];
+let selectedProductServiceIds = [];
 let selectedMonthFilter = 'all';
 
 function openDB() {
@@ -514,6 +575,7 @@ async function recoverMirrorIfEmpty() {
     const data = JSON.parse(raw);
     if (data.app !== 'Magic Nails' || !data.data) return false;
     for (const s of stores) {
+      if (!db.objectStoreNames.contains(s)) continue;
       for (const item of (data.data[s] || [])) await write(s, item, 'put');
     }
     return true;
@@ -688,6 +750,274 @@ window.deleteService = async id => {
   refresh();
 };
 
+// --- PRODUCTOS Y CÁLCULO DE SERVICIOS REALIZADOS ---
+function updateProductServiceSummary(ss) {
+  const chosen = ss.filter(s => selectedProductServiceIds.includes(s.id));
+  const el = document.getElementById('productSelectedServicesSummary');
+  el.innerHTML = chosen.length
+    ? `<b>${chosen.length} servicio(s) vinculado(s):</b> ${chosen.map(s => esc(s.name)).join(' · ')}`
+    : 'Ningún servicio seleccionado.';
+}
+
+async function renderProductServiceCheckboxes(allServices = null) {
+  const ss = allServices || await all('services');
+  const box = document.getElementById('productServiceCheckboxes');
+  if (!ss.length) {
+    box.innerHTML = '<div class="small" style="padding:6px">Aún no tienes servicios creados en la pestaña <b>Servicios</b>.</div>';
+    updateProductServiceSummary(ss);
+    return;
+  }
+  box.innerHTML = ss.map(s => `
+    <label class="svc-opt">
+      <span style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" value="${s.id}" ${selectedProductServiceIds.includes(s.id) ? 'checked' : ''}>
+        <span>${esc(s.name)} <span class="small">(${s.duration} min)</span></span>
+      </span>
+      <b>${fmt(s.price, s.currency)}</b>
+    </label>
+  `).join('');
+
+  box.querySelectorAll('input[type=checkbox]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const sid = Number(chk.value);
+      if (chk.checked && !selectedProductServiceIds.includes(sid)) selectedProductServiceIds.push(sid);
+      if (!chk.checked) selectedProductServiceIds = selectedProductServiceIds.filter(x => x !== sid);
+      updateProductServiceSummary(ss);
+    });
+  });
+
+  updateProductServiceSummary(ss);
+}
+
+document.getElementById('productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const o = formObj(e.target);
+    const id = o.id ? Number(o.id) : null;
+    delete o.id;
+    const existing = id ? (await all('products')).find(p => p.id === id) : null;
+
+    const payload = {
+      name: o.name.trim(),
+      quantity: Number(o.quantity || 1),
+      purchaseDate: o.purchaseDate || dateToday(),
+      price: Number(o.price || 0),
+      currency: o.currency || 'CUP',
+      serviceIds: [...selectedProductServiceIds],
+      notes: (o.notes || '').trim(),
+      status: existing?.status || 'Activo',
+      exhaustedAt: existing?.exhaustedAt || null,
+      usageReport: existing?.usageReport || null,
+      updatedAt: new Date().toISOString()
+    };
+    if (id) payload.id = id;
+    else payload.createdAt = new Date().toISOString();
+
+    await write('products', payload, id ? 'put' : 'add');
+    await snapshot();
+    resetProductForm();
+    await refresh();
+    alert(id ? 'Producto actualizado.' : 'Producto guardado correctamente.');
+  } catch (err) {
+    alert('No se pudo guardar el producto: ' + err.message);
+  }
+});
+
+function resetProductForm() {
+  const f = document.getElementById('productForm');
+  f.reset();
+  f.id.value = '';
+  f.quantity.value = 1;
+  f.purchaseDate.value = dateToday();
+  selectedProductServiceIds = [];
+  document.getElementById('productFormTitle').textContent = 'Registrar compra de producto';
+  document.getElementById('cancelProductEdit').classList.add('hidden');
+  renderProductServiceCheckboxes();
+}
+
+document.getElementById('cancelProductEdit').addEventListener('click', resetProductForm);
+
+window.editProduct = async id => {
+  const [p, ss] = await Promise.all([all('products'), all('services')]);
+  const prod = p.find(x => x.id === id);
+  if (!prod) return;
+  switchTab('productos');
+  const f = document.getElementById('productForm');
+  f.id.value = prod.id;
+  f.name.value = prod.name;
+  f.quantity.value = prod.quantity || 1;
+  f.purchaseDate.value = prod.purchaseDate || dateToday();
+  f.price.value = prod.price || 0;
+  f.currency.value = prod.currency || 'CUP';
+  f.notes.value = prod.notes || '';
+  selectedProductServiceIds = Array.isArray(prod.serviceIds) ? [...prod.serviceIds] : [];
+  document.getElementById('productFormTitle').textContent = 'Editar producto';
+  document.getElementById('cancelProductEdit').classList.remove('hidden');
+  await renderProductServiceCheckboxes(ss);
+  document.getElementById('productCard').scrollIntoView({ behavior: 'smooth' });
+};
+
+function getAppointmentServiceIds(a, allServices) {
+  if (Array.isArray(a.serviceIds) && a.serviceIds.length) {
+    return a.serviceIds.map(Number);
+  }
+  if (a.serviceId) return [Number(a.serviceId)];
+  if (a.service && Array.isArray(allServices) && allServices.length) {
+    const parts = String(a.service).split('+').map(x => x.trim().toLowerCase());
+    return allServices.filter(s => parts.includes(String(s.name).trim().toLowerCase())).map(s => Number(s.id));
+  }
+  return [];
+}
+
+function calculateProductUsage(product, allAppointments, allServices) {
+  const sinceDate = product.purchaseDate || '1900-01-01';
+  const linkedIds = Array.isArray(product.serviceIds) ? product.serviceIds.map(Number) : [];
+  const breakdownMap = new Map();
+  for (const sid of linkedIds) {
+    const svc = allServices.find(s => Number(s.id) === sid);
+    breakdownMap.set(sid, { id: sid, name: svc?.name || `Servicio #${sid}`, count: 0 });
+  }
+
+  let totalServicesDone = 0;
+  let matchingAppointmentsCount = 0;
+
+  const doneApts = allAppointments.filter(a => a.status === 'Realizada' && (a.date || '') >= sinceDate);
+  for (const apt of doneApts) {
+    const aptSvcIds = getAppointmentServiceIds(apt, allServices);
+    const matchedInApt = aptSvcIds.filter(sid => linkedIds.includes(sid));
+    if (matchedInApt.length > 0) {
+      matchingAppointmentsCount += 1;
+      totalServicesDone += matchedInApt.length;
+      for (const sid of matchedInApt) {
+        if (!breakdownMap.has(sid)) {
+          const svc = allServices.find(s => Number(s.id) === sid);
+          breakdownMap.set(sid, { id: sid, name: svc?.name || `Servicio #${sid}`, count: 0 });
+        }
+        breakdownMap.get(sid).count += 1;
+      }
+    }
+  }
+
+  const costPerService = totalServicesDone > 0 ? Number(product.price || 0) / totalServicesDone : null;
+
+  return {
+    sinceDate,
+    totalServicesDone,
+    matchingAppointmentsCount,
+    costPerService,
+    breakdown: Array.from(breakdownMap.values())
+  };
+}
+
+window.markProductExhausted = async id => {
+  const [ps, as, ss] = await Promise.all([all('products'), all('appointments'), all('services')]);
+  const prod = ps.find(x => x.id === id);
+  if (!prod) return;
+  if (!prod.serviceIds || !prod.serviceIds.length) {
+    alert('Primero edita este producto y selecciona al menos 1 servicio donde lo utilices para poder calcular los servicios realizados.');
+    return;
+  }
+
+  const report = calculateProductUsage(prod, as, ss);
+  prod.status = 'Agotado';
+  prod.exhaustedAt = dateToday();
+  prod.usageReport = report;
+  prod.updatedAt = new Date().toISOString();
+
+  await write('products', prod, 'put');
+  await snapshot();
+  await refresh();
+
+  const detailText = report.breakdown.map(b => `• ${b.name}: ${b.count}`).join('\n');
+  alert(
+    `Producto marcado como AGOTADO (${prod.name})\n` +
+    `Desde: ${report.sinceDate}\n` +
+    `Servicios realizados con este producto: ${report.totalServicesDone}\n` +
+    (detailText ? `\nDesglose por servicio:\n${detailText}` : '') +
+    (report.costPerService !== null ? `\nCosto por servicio: ${fmt(report.costPerService, prod.currency)}` : '')
+  );
+};
+
+window.reactivateProduct = async id => {
+  const prod = (await all('products')).find(x => x.id === id);
+  if (!prod) return;
+  if (!confirm('¿Reactivar este producto como disponible?')) return;
+  prod.status = 'Activo';
+  prod.exhaustedAt = null;
+  prod.updatedAt = new Date().toISOString();
+  await write('products', prod, 'put');
+  await snapshot();
+  await refresh();
+};
+
+window.deleteProduct = async id => {
+  if (!confirm('¿Eliminar este producto del registro?')) return;
+  await removeItem('products', id);
+  await snapshot();
+  await refresh();
+};
+
+function renderProductsSection(ps, as, ss) {
+  const activeEl = document.getElementById('activeProductList');
+  const exhaustedEl = document.getElementById('exhaustedProductList');
+
+  const activeProds = ps.filter(p => p.status !== 'Agotado');
+  const exhaustedProds = ps.filter(p => p.status === 'Agotado');
+
+  activeEl.innerHTML = activeProds.length
+    ? activeProds.map(p => {
+        const liveUsage = calculateProductUsage(p, as, ss);
+        const svcNames = (p.serviceIds || [])
+          .map(sid => ss.find(s => Number(s.id) === Number(sid))?.name)
+          .filter(Boolean);
+
+        return `<div class="item">
+          <div class="row">
+            <b>${esc(p.name)}</b>
+            <span class="pill done">Activo</span>
+          </div>
+          <div class="small">📦 Cantidad: <b>${p.quantity}</b> · 💵 Precio: <b>${fmt(p.price, p.currency)}</b> · 📅 Desde: ${esc(p.purchaseDate || '-')}</div>
+          <div class="small">💅 Servicios vinculados: <b>${svcNames.length ? esc(svcNames.join(', ')) : 'Ninguno'}</b></div>
+          <div class="small">📊 Avance actual (desde ${esc(liveUsage.sinceDate)}): <b>${liveUsage.totalServicesDone} servicio(s) realizado(s)</b></div>
+          ${p.notes ? `<div class="small">📝 ${esc(p.notes)}</div>` : ''}
+          <div class="actions">
+            <button class="warnbtn" type="button" onclick="markProductExhausted(${p.id})">Agotado</button>
+            <button class="secondary" type="button" onclick="editProduct(${p.id})">Editar</button>
+            <button class="danger" type="button" onclick="deleteProduct(${p.id})">Eliminar</button>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">No tienes productos activos registrados.</div>';
+
+  exhaustedEl.innerHTML = exhaustedProds.length
+    ? exhaustedProds.map(p => {
+        const rep = p.usageReport || calculateProductUsage(p, as, ss);
+        const breakdownHtml = (rep.breakdown || [])
+          .map(b => `<span class="pill" style="margin-right:4px;margin-top:3px">${esc(b.name)}: <b>${b.count}</b></span>`)
+          .join('');
+
+        return `<div class="item">
+          <div class="row">
+            <b>${esc(p.name)}</b>
+            <span class="pill out">Agotado (${esc(p.exhaustedAt || '')})</span>
+          </div>
+          <div class="small">📦 Cantidad: <b>${p.quantity}</b> · 💵 Precio: <b>${fmt(p.price, p.currency)}</b> · 📅 Registrado: ${esc(p.purchaseDate || '-')}</div>
+          <div class="prod-result">
+            <div><b>Total de servicios realizados con este producto:</b> <span style="font-size:15px;color:#8d1749"><b>${rep.totalServicesDone}</b></span> (desde ${esc(rep.sinceDate)})</div>
+            ${breakdownHtml ? `<div style="margin-top:4px">${breakdownHtml}</div>` : ''}
+            ${rep.costPerService !== null ? `<div class="small" style="margin-top:6px;color:var(--ink)"><b>Costo promedio por servicio realizado:</b> ${fmt(rep.costPerService, p.currency)}</div>` : ''}
+          </div>
+          <div class="actions">
+            <button class="secondary" type="button" onclick="reactivateProduct(${p.id})">Reactivar</button>
+            <button class="secondary" type="button" onclick="editProduct(${p.id})">Editar</button>
+            <button class="danger" type="button" onclick="deleteProduct(${p.id})">Eliminar</button>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">Todavía no has marcado productos como agotados.</div>';
+}
+
+// --- CITAS, HORARIO, MOVIMIENTOS Y RESPALDO ---
 async function recalculateAppointmentTotals(recalcBase = true) {
   const ss = await all('services');
   const chosen = ss.filter(s => selectedServiceIds.includes(s.id));
@@ -1103,7 +1433,7 @@ async function renderServiceCheckboxes(recalc = true) {
 }
 
 async function refresh() {
-  const [cs, as, ms, ss] = await Promise.all(['clients', 'appointments', 'movements', 'services'].map(all));
+  const [cs, as, ms, ss, ps] = await Promise.all(['clients', 'appointments', 'movements', 'services', 'products'].map(all));
   const today = dateToday();
 
   document.getElementById('mClients').textContent = cs.length;
@@ -1137,6 +1467,8 @@ async function refresh() {
   if (cur) csel.value = cur;
 
   await renderServiceCheckboxes(false);
+  await renderProductServiceCheckboxes(ss);
+  renderProductsSection(ps, as, ss);
 
   const asel = document.getElementById('movementAppointment');
   asel.innerHTML = '<option value="">Sin asociar</option>' + as.map(a => {
@@ -1188,7 +1520,7 @@ async function refresh() {
   await renderCalendar();
 
   document.getElementById('storageInfo').textContent =
-    `${cs.length} clientas · ${ss.length} servicios · ${as.length} citas · ${ms.length} movimientos. Almacenamiento offline activo; respaldo espejo: ${localStorage.getItem(mirrorKey) ? 'disponible' : 'pendiente'}.`;
+    `${cs.length} clientas · ${ss.length} servicios · ${as.length} citas · ${ps.length} productos · ${ms.length} movimientos. Almacenamiento offline activo; respaldo espejo: ${localStorage.getItem(mirrorKey) ? 'disponible' : 'pendiente'}.`;
 }
 
 function renderAppointmentCard(a, cs) {
