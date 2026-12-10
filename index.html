@@ -51,6 +51,12 @@ button.danger{background:#fff0f0;color:#a21d36;border:1px solid #f2c4cc;border-r
 .svc-picker{border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;padding:8px;max-height:190px;overflow:auto;margin:5px 0 10px}
 .svc-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #f5e5ec;cursor:pointer;font-weight:500}
 .svc-opt:last-child{border:0}
+.extras-box{border:1px solid #e7c7d5;border-radius:12px;background:#fffafd;padding:12px;margin:6px 0 12px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{border:1px solid #e6bfd1;background:#fff0f6;color:#8d1749;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.chip.active-min{background:var(--pink);color:white;border-color:var(--pink)}
+.extra-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #f2dbe5;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px}
+.three-col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 .days-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
 .day-chk{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e7c7d5;border-radius:10px;background:#fffafd;font-size:13px;font-weight:600;cursor:pointer}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -172,6 +178,49 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
    <div id="serviceCheckboxes" class="svc-picker"></div>
    <div id="selectedServicesSummary" class="small" style="margin-bottom:10px">Ningún servicio seleccionado.</div>
 
+   <label>Extras / Diseños / Efectos (opcional)</label>
+   <div class="extras-box">
+    <div class="small"><b>Atajos rápidos de extra:</b></div>
+    <div class="chip-row" id="extraNameChips">
+     <button type="button" class="chip" data-extra-name="Diseño 3D">Diseño 3D</button>
+     <button type="button" class="chip" data-extra-name="Efecto espejo">Efecto espejo</button>
+     <button type="button" class="chip" data-extra-name="Cristales / pedrería">Cristales</button>
+     <button type="button" class="chip" data-extra-name="Francesa / baby boomer">Francesa</button>
+     <button type="button" class="chip" data-extra-name="Retiro / limpieza extra">Retiro extra</button>
+    </div>
+
+    <div class="small"><b>Tiempo rápido del extra:</b></div>
+    <div class="chip-row" id="extraMinChips">
+     <button type="button" class="chip" data-min="1">+1 min</button>
+     <button type="button" class="chip" data-min="3">+3 min</button>
+     <button type="button" class="chip active-min" data-min="5">+5 min</button>
+     <button type="button" class="chip" data-min="10">+10 min</button>
+     <button type="button" class="chip" data-min="15">+15 min</button>
+     <button type="button" class="chip" data-min="20">+20 min</button>
+     <button type="button" class="chip" data-min="25">+25 min</button>
+     <button type="button" class="chip" data-min="30">+30 min</button>
+    </div>
+
+    <div class="three-col">
+     <div>
+      <label>Descripción del extra</label>
+      <input id="extraDescInput" placeholder="Ej. 2 uñas 3D o diseño puntual">
+     </div>
+     <div>
+      <label>Cobro extra</label>
+      <input id="extraPriceInput" type="number" min="0" step="0.01" placeholder="0">
+     </div>
+     <div>
+      <label>Minutos</label>
+      <input id="extraMinInput" type="number" min="0" step="1" value="5" placeholder="5">
+     </div>
+    </div>
+
+    <button class="secondary" type="button" id="addExtraBtn">+ Agregar extra a la cita</button>
+    <div id="appointmentExtrasList"></div>
+    <div id="extrasTotalsSummary" class="small" style="margin-top:8px">Sin extras añadidos.</div>
+   </div>
+
    <div class="two-col">
     <div>
      <label>Fecha *</label>
@@ -188,7 +237,7 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
    <div class="two-col">
     <div>
      <label>Duración total (minutos) *</label>
-     <input name="duration" id="appointmentDuration" type="number" min="5" step="5" required placeholder="Ej. 90">
+     <input name="duration" id="appointmentDuration" type="number" min="1" step="1" required placeholder="Ej. 90">
     </div>
     <div>
      <label>Moneda</label>
@@ -218,7 +267,7 @@ footer{text-align:center;color:#9b8490;font-size:11px;padding:24px}
    </select>
 
    <label>Notas de la cita (opcional)</label>
-   <input name="notes" placeholder="Ej. Diseño francés, traer referencia, dirección...">
+   <input name="notes" placeholder="Ej. Traer referencia, dirección...">
 
    <div class="actions">
     <button class="primary" type="submit">Guardar cita</button>
@@ -454,6 +503,7 @@ const DEFAULT_SETTINGS = {
 let currentSettings = { ...DEFAULT_SETTINGS };
 let selectedServiceIds = [];
 let selectedProductServiceIds = [];
+let appointmentExtras = [];
 let selectedMonthFilter = 'all';
 
 function openDB() {
@@ -750,6 +800,93 @@ window.deleteService = async id => {
   refresh();
 };
 
+// --- EXTRAS EN CITAS ---
+function setActiveMinuteChip(minVal) {
+  document.querySelectorAll('#extraMinChips .chip').forEach(btn => {
+    btn.classList.toggle('active-min', Number(btn.dataset.min) === Number(minVal));
+  });
+}
+
+document.querySelectorAll('#extraNameChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const descEl = document.getElementById('extraDescInput');
+    descEl.value = btn.dataset.extraName;
+    document.getElementById('extraPriceInput').focus();
+  });
+});
+
+document.querySelectorAll('#extraMinChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const m = Number(btn.dataset.min);
+    document.getElementById('extraMinInput').value = m;
+    setActiveMinuteChip(m);
+  });
+});
+
+document.getElementById('extraMinInput').addEventListener('input', e => {
+  setActiveMinuteChip(Number(e.target.value));
+});
+
+function addExtraFromInputs() {
+  const descEl = document.getElementById('extraDescInput');
+  const priceEl = document.getElementById('extraPriceInput');
+  const minEl = document.getElementById('extraMinInput');
+
+  const name = (descEl.value || '').trim();
+  const price = Number(priceEl.value || 0);
+  const minutes = Math.max(0, Number(minEl.value || 0));
+
+  if (!name) {
+    alert('Escribe o elige la descripción del extra (ej. Diseño 3D).');
+    descEl.focus();
+    return;
+  }
+
+  appointmentExtras.push({ name, price, minutes });
+  descEl.value = '';
+  priceEl.value = '';
+  minEl.value = '5';
+  setActiveMinuteChip(5);
+
+  renderAppointmentExtrasList();
+  recalculateAppointmentTotals(true);
+}
+
+document.getElementById('addExtraBtn').addEventListener('click', addExtraFromInputs);
+
+window.removeAppointmentExtra = idx => {
+  appointmentExtras.splice(idx, 1);
+  renderAppointmentExtrasList();
+  recalculateAppointmentTotals(true);
+};
+
+function renderAppointmentExtrasList() {
+  const listEl = document.getElementById('appointmentExtrasList');
+  const sumEl = document.getElementById('extrasTotalsSummary');
+  const cur = document.getElementById('appointmentCurrency').value || 'CUP';
+
+  if (!appointmentExtras.length) {
+    listEl.innerHTML = '';
+    sumEl.textContent = 'Sin extras añadidos.';
+    return;
+  }
+
+  const totalExtraPrice = appointmentExtras.reduce((s, x) => s + Number(x.price || 0), 0);
+  const totalExtraMin = appointmentExtras.reduce((s, x) => s + Number(x.minutes || 0), 0);
+
+  listEl.innerHTML = appointmentExtras.map((ex, i) => `
+    <div class="extra-item">
+      <div>
+        <b>${esc(ex.name)}</b>
+        <div class="small">+${ex.minutes || 0} min · ${fmt(ex.price || 0, cur)}</div>
+      </div>
+      <button type="button" class="danger" onclick="removeAppointmentExtra(${i})">✕</button>
+    </div>
+  `).join('');
+
+  sumEl.innerHTML = `<b>Total extras:</b> +${totalExtraMin} min · <b>+${fmt(totalExtraPrice, cur)}</b>`;
+}
+
 // --- PRODUCTOS Y CÁLCULO DE SERVICIOS REALIZADOS ---
 function updateProductServiceSummary(ss) {
   const chosen = ss.filter(s => selectedProductServiceIds.includes(s.id));
@@ -1035,29 +1172,36 @@ async function recalculateAppointmentTotals(recalcBase = true) {
     homeFeeInput.value = 0;
   }
 
+  const extraDur = appointmentExtras.reduce((s, x) => s + Number(x.minutes || 0), 0);
+  const extraPrice = appointmentExtras.reduce((s, x) => s + Number(x.price || 0), 0);
+  const fee = mode === 'A domicilio' ? Number(homeFeeInput.value || 0) : 0;
+
   const summaryEl = document.getElementById('selectedServicesSummary');
   if (chosen.length) {
-    const totalDur = chosen.reduce((sum, s) => sum + Number(s.duration || 0), 0);
-    const totalSvcPrice = chosen.reduce((sum, s) => sum + Number(s.price || 0), 0);
-    const fee = mode === 'A domicilio' ? Number(homeFeeInput.value || 0) : 0;
+    const svcDur = chosen.reduce((sum, s) => sum + Number(s.duration || 0), 0);
+    const svcPrice = chosen.reduce((sum, s) => sum + Number(s.price || 0), 0);
+    summaryEl.innerHTML = `<b>${chosen.length} servicio(s):</b> ${chosen.map(s => esc(s.name)).join(' + ')} (${svcDur} min)`;
 
-    summaryEl.innerHTML = `<b>${chosen.length} servicio(s):</b> ${chosen.map(s => esc(s.name)).join(' + ')} (${totalDur} min)`;
     if (recalcBase) {
-      document.getElementById('appointmentDuration').value = totalDur;
+      document.getElementById('appointmentDuration').value = svcDur + extraDur;
       document.getElementById('appointmentCurrency').value = chosen[0].currency;
-      document.getElementById('appointmentPrice').value = totalSvcPrice + fee;
+      document.getElementById('appointmentPrice').value = svcPrice + extraPrice + fee;
     }
   } else {
     summaryEl.textContent = 'Ningún servicio seleccionado.';
-    if (recalcBase && mode === 'A domicilio') {
-      document.getElementById('appointmentPrice').value = Number(homeFeeInput.value || 0);
+    if (recalcBase) {
+      if (extraDur > 0) document.getElementById('appointmentDuration').value = extraDur;
+      document.getElementById('appointmentPrice').value = extraPrice + fee;
     }
   }
+
+  renderAppointmentExtrasList();
   validateAppointmentSlot();
 }
 
 document.getElementById('appointmentMode').addEventListener('change', () => recalculateAppointmentTotals(true));
 document.getElementById('appointmentHomeFee').addEventListener('input', () => recalculateAppointmentTotals(true));
+document.getElementById('appointmentCurrency').addEventListener('change', renderAppointmentExtrasList);
 document.getElementById('appointmentDate').addEventListener('change', validateAppointmentSlot);
 document.getElementById('appointmentTime').addEventListener('input', validateAppointmentSlot);
 document.getElementById('appointmentDuration').addEventListener('input', validateAppointmentSlot);
@@ -1134,7 +1278,10 @@ async function syncAutoIncomeForAppointment(appointment, clientName) {
   if (appointment.status !== 'Realizada' || Number(appointment.price) <= 0) return false;
   const ms = await all('movements');
   const existing = ms.find(m => m.appointmentId === appointment.id && m.type === 'Ingreso');
-  const concept = `Cita: ${appointment.service} (${clientName})${appointment.mode === 'A domicilio' ? ' + Domicilio' : ''}`;
+  const extrasLabel = (appointment.extras && appointment.extras.length)
+    ? ` + Extras (${appointment.extras.map(x => x.name).join(', ')})`
+    : '';
+  const concept = `Cita: ${appointment.service}${extrasLabel} (${clientName})${appointment.mode === 'A domicilio' ? ' + Domicilio' : ''}`;
 
   if (existing) {
     await write('movements', {
@@ -1164,6 +1311,18 @@ async function syncAutoIncomeForAppointment(appointment, clientName) {
 document.getElementById('appointmentForm').addEventListener('submit', async e => {
   e.preventDefault();
   try {
+    // Si escribió un extra pero no pulsó "+ Agregar extra", lo sumamos automáticamente si tiene nombre o precio/minutos
+    const pendingDesc = (document.getElementById('extraDescInput').value || '').trim();
+    const pendingPrice = Number(document.getElementById('extraPriceInput').value || 0);
+    const pendingMin = Number(document.getElementById('extraMinInput').value || 0);
+    if (pendingDesc || pendingPrice > 0) {
+      appointmentExtras.push({
+        name: pendingDesc || 'Extra',
+        price: pendingPrice,
+        minutes: Math.max(0, pendingMin)
+      });
+    }
+
     const o = formObj(e.target);
     const id = o.id ? Number(o.id) : null;
     delete o.id;
@@ -1180,12 +1339,17 @@ document.getElementById('appointmentForm').addEventListener('submit', async e =>
     const chosenServices = ss.filter(s => selectedServiceIds.includes(s.id));
     const serviceNames = chosenServices.length
       ? chosenServices.map(s => s.name).join(' + ')
-      : (o.service || 'Servicio personalizado');
+      : (o.service || (appointmentExtras.length ? appointmentExtras.map(x => x.name).join(' + ') : 'Servicio personalizado'));
 
     o.clientId = Number(o.clientId);
     o.serviceIds = [...selectedServiceIds];
     o.serviceId = chosenServices[0]?.id || null;
     o.service = serviceNames;
+    o.extras = appointmentExtras.map(x => ({
+      name: String(x.name || 'Extra'),
+      price: Number(x.price || 0),
+      minutes: Number(x.minutes || 0)
+    }));
     o.duration = Number(o.duration || 0);
     o.homeFee = o.mode === 'A domicilio' ? Number(o.homeFee || 0) : 0;
     o.price = Number(o.price || 0);
@@ -1221,10 +1385,16 @@ function resetAppointmentForm() {
   f.id.value = '';
   f.date.value = selectedDate || dateToday();
   selectedServiceIds = [];
+  appointmentExtras = [];
+  document.getElementById('extraDescInput').value = '';
+  document.getElementById('extraPriceInput').value = '';
+  document.getElementById('extraMinInput').value = '5';
+  setActiveMinuteChip(5);
   document.getElementById('appointmentFormTitle').textContent = 'Nueva cita';
   document.getElementById('cancelAppointmentEdit').classList.add('hidden');
   document.getElementById('homeFeeBox').classList.add('hidden');
   document.getElementById('scheduleValidation').innerHTML = '';
+  renderAppointmentExtrasList();
   renderServiceCheckboxes();
 }
 
@@ -1255,9 +1425,12 @@ window.editAppointment = async id => {
     selectedServiceIds = [];
   }
 
+  appointmentExtras = Array.isArray(a.extras) ? a.extras.map(x => ({ ...x })) : [];
+
   document.getElementById('homeFeeBox').classList.toggle('hidden', f.mode.value !== 'A domicilio');
   document.getElementById('appointmentFormTitle').textContent = 'Editar cita';
   document.getElementById('cancelAppointmentEdit').classList.remove('hidden');
+  renderAppointmentExtrasList();
   await renderServiceCheckboxes(false);
   validateAppointmentSlot();
   document.getElementById('appointmentCard').scrollIntoView({ behavior: 'smooth' });
@@ -1407,7 +1580,7 @@ async function renderServiceCheckboxes(recalc = true) {
   const ss = await all('services');
   const box = document.getElementById('serviceCheckboxes');
   if (!ss.length) {
-    box.innerHTML = '<div class="small" style="padding:6px">Aún no tienes servicios creados. Agrégalos en la pestaña <b>Servicios</b> o escribe el precio manual abajo.</div>';
+    box.innerHTML = '<div class="small" style="padding:6px">Aún no tienes servicios creados. Agrégalos en la pestaña <b>Servicios</b> o usa Extras / precio manual abajo.</div>';
     return;
   }
   box.innerHTML = ss.map(s => `
@@ -1528,6 +1701,9 @@ function renderAppointmentCard(a, cs) {
   const pillClass = a.status === 'Realizada' ? 'done' : (a.status === 'Cancelada' ? 'cancel' : '');
   const endTime = (a.time && a.duration) ? ` - ${minToTime(timeToMin(a.time) + Number(a.duration))}` : '';
   const domText = a.mode === 'A domicilio' ? ` · A domicilio${Number(a.homeFee) > 0 ? ` (+${fmt(a.homeFee, a.currency)})` : ''}` : ' · En mi espacio';
+  const extrasText = (Array.isArray(a.extras) && a.extras.length)
+    ? `✨ Extras: ${a.extras.map(x => `${x.name} (+${x.minutes || 0} min · ${fmt(x.price || 0, a.currency)})`).join(', ')}`
+    : '';
 
   return `<div class="item">
     <div class="row">
@@ -1535,6 +1711,7 @@ function renderAppointmentCard(a, cs) {
       <span class="pill ${pillClass}">${esc(a.status)}</span>
     </div>
     <div>${esc(a.service)}</div>
+    ${extrasText ? `<div class="small" style="color:#8d1749"><b>${esc(extrasText)}</b></div>` : ''}
     <div class="small">📅 ${esc(a.date)} · ⏰ ${esc(a.time || 'Sin hora')}${endTime} (${a.duration || 0} min)</div>
     <div class="small">💰 <b>${fmt(a.price, a.currency)}</b>${domText}</div>
     ${a.notes ? `<div class="small">📝 ${esc(a.notes)}</div>` : ''}
